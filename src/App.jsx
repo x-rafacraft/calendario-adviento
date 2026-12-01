@@ -17,6 +17,10 @@ import { supabase } from './supabase'
 
 const EDITOR_PIN = import.meta.env.VITE_EDITOR_PIN || ''
 
+function getIsAdminHash() {
+  return window.location.hash.replace(/^#\/?|\/+$/g, '').toLowerCase() === 'admin'
+}
+
 // Comprime imágenes en el navegador para ahorrar cuota en Storage
 async function compressImage(file, maxWidth = 1400, quality = 0.78) {
   if (!file.type.startsWith('image/')) return file
@@ -168,7 +172,7 @@ function VintageMotif({ motif, isLarge }) {
 }
 
 export default function App() {
-  const isAdminRoute = window.location.pathname.replace(/\/+$/, '') === '/admin'
+  const [adminHashActive, setAdminHashActive] = useState(getIsAdminHash)
 
   const [days, setDays] = useState([])
   const [loading, setLoading] = useState(true)
@@ -195,7 +199,15 @@ export default function App() {
   })
 
   useEffect(() => {
-    if (!isAdminRoute) {
+    function handleHashChange() {
+      setAdminHashActive(getIsAdminHash())
+    }
+    window.addEventListener('hashchange', handleHashChange)
+    return () => window.removeEventListener('hashchange', handleHashChange)
+  }, [])
+
+  useEffect(() => {
+    if (!adminHashActive) {
       setEditMode(false)
       setPreviewAll(false)
       setPinModalOpen(false)
@@ -209,7 +221,7 @@ export default function App() {
       setPinError('')
       setPinModalOpen(true)
     }
-  }, [isAdminRoute, editorUnlocked])
+  }, [adminHashActive, editorUnlocked])
 
   useEffect(() => {
     fetchDays()
@@ -248,7 +260,7 @@ export default function App() {
   }
 
   function isDayUnlocked(day) {
-    if (isAdminRoute && editorUnlocked && (previewAll || editMode)) return true
+    if (adminHashActive && editorUnlocked && (previewAll || editMode)) return true
     const now = new Date()
     const unlock = new Date(`${day.unlock_date}T00:00:00`)
     return now >= unlock
@@ -266,7 +278,7 @@ export default function App() {
       voucher_text: day.voucher_text || '',
     })
 
-    if (!day.is_opened && !(isAdminRoute && editorUnlocked && editMode)) {
+    if (!day.is_opened && !(adminHashActive && editorUnlocked && editMode)) {
       const { data, error } = await supabase
         .from('advent_days')
         .update({ is_opened: true, opened_at: new Date().toISOString() })
@@ -423,7 +435,7 @@ export default function App() {
               </p>
             </div>
 
-            {isAdminRoute && editorUnlocked && (
+            {adminHashActive && editorUnlocked && (
               <div className="flex flex-wrap lg:flex-col gap-2">
                 <button
                   onClick={() => setPreviewAll((v) => !v)}
@@ -558,7 +570,7 @@ export default function App() {
         </div>
       </div>
 
-      {/* Modal de PIN para /admin */}
+      {/* Modal de PIN para #/admin */}
       {pinModalOpen && (
         <div className="fixed inset-0 z-50 bg-[#241c17]/65 backdrop-blur-xs flex items-center justify-center p-4">
           <form
@@ -594,7 +606,8 @@ export default function App() {
                 type="button"
                 onClick={() => {
                   setPinModalOpen(false)
-                  window.history.replaceState({}, '', '/')
+                  window.location.hash = ''
+                  setAdminHashActive(false)
                   setEditMode(false)
                 }}
                 className="px-4 py-2 rounded-2xl bg-[#e5dfd3] text-[#352920] text-xs font-bold cursor-pointer"
@@ -623,7 +636,7 @@ export default function App() {
                   Día {selectedDay.day_number} · {selectedDay.unlock_date}
                 </span>
                 <h2 className="text-2xl font-black text-[#241c17] mt-0.5">
-                  {isAdminRoute && editorUnlocked && editMode
+                  {adminHashActive && editorUnlocked && editMode
                     ? `Editar Día ${selectedDay.day_number}`
                     : selectedDay.title}
                 </h2>
@@ -636,7 +649,7 @@ export default function App() {
               </button>
             </div>
 
-            {isAdminRoute && editorUnlocked && editMode ? (
+            {adminHashActive && editorUnlocked && editMode ? (
               <form onSubmit={handleSaveDay} className="space-y-4">
                 <div>
                   <label className="block text-xs font-bold text-[#4a3b31] mb-1">
