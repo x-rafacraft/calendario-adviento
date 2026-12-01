@@ -431,7 +431,7 @@ export default function App() {
                 </p>
               </div>
               <p className="text-xs text-[#6d5d50] pt-1 leading-snug">
-                Cada casilla guarda una sorpresa para que puedas abrir día a día ‧₊˚🎄✩ ₊˚🦌⊹♡.
+                Miauuuu :3 cada casilla guarda una sorpresa para que puedas abrir día a día ‧₊˚🎄✩ ₊˚🦌⊹♡
               </p>
             </div>
 
