@@ -505,7 +505,15 @@ export default function App() {
                     >
                       {/* Fila superior */}
                       <div className="w-full flex items-center justify-between gap-1">
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-black/10">
+                        <span
+                          className={`inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full transition-colors ${
+                            !unlocked
+                              ? 'bg-black/10'
+                              : day.is_opened
+                                ? 'bg-[#dcd7cd]/90 text-[#595249] border border-[#c7c0b4]'
+                                : 'bg-[#f6c445] text-[#2b1e12] border border-[#e0aa24] shadow-2xs'
+                          }`}
+                        >
                           {unlocked ? (
                             <>
                               {renderTypeIcon(day.surprise_type)}
