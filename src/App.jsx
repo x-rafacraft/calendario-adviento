@@ -414,19 +414,19 @@ export default function App() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Columna lateral / cabecera estilo póster vintage */}
-          <aside className="lg:col-span-3 flex flex-col justify-between gap-3.5 lg:sticky lg:top-5">
-            <div className="space-y-0.5">
+          <aside className="lg:col-span-3 flex flex-col justify-between gap-3.5 lg:sticky lg:top-5 min-w-0">
+            <div className="space-y-0.5 min-w-0">
               <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#6d5d50]">
                 1 al 24 de Diciembre
               </p>
               <h1 className="text-2xl sm:text-3xl font-black tracking-tight uppercase text-[#241c17] leading-none">
                 CALENDARIO DE
               </h1>
-              <div className="flex items-baseline gap-2.5">
-                <p className="font-serif italic text-4xl sm:text-5xl font-bold text-[#b83b36] leading-none">
+              <div className="flex items-baseline gap-2 flex-wrap">
+                <p className="font-serif italic text-4xl sm:text-5xl lg:text-4xl xl:text-5xl font-bold text-[#b83b36] leading-none">
                   adviento
                 </p>
-                <p className="text-4xl sm:text-6xl font-black tracking-tight text-[#f2b5c4] leading-none drop-shadow-[0_1px_0_rgba(53,41,32,0.18)]">
+                <p className="text-4xl sm:text-5xl lg:text-4xl xl:text-5xl font-black tracking-tight text-[#f2b5c4] leading-none shrink-0 drop-shadow-[0_1px_0_rgba(53,41,32,0.18)]">
                   2026
                 </p>
               </div>
@@ -484,7 +484,7 @@ export default function App() {
                 ))}
               </div>
             ) : (
-              <div className="grid grid-cols-2 lg:grid-cols-6 grid-flow-dense auto-rows-[96px] sm:auto-rows-[108px] gap-2 sm:gap-2.5">
+              <div className="grid grid-cols-2 lg:grid-cols-6 grid-flow-dense auto-rows-[96px] sm:auto-rows-[108px] lg:auto-rows-[116px] gap-2 sm:gap-2.5">
                 {COLLAGE_TILES.map(([dayNum, spanClasses, tone, motif, numPos, isLarge]) => {
                   const day = daysByNumber.get(dayNum)
                   if (!day) return null
