@@ -15,6 +15,8 @@ import {
 } from 'lucide-react'
 import { supabase } from './supabase'
 
+const EDITOR_PIN = import.meta.env.VITE_EDITOR_PIN || ''
+
 // Comprime imágenes en el navegador para ahorrar cuota en Storage
 async function compressImage(file, maxWidth = 1400, quality = 0.78) {
   if (!file.type.startsWith('image/')) return file
@@ -166,6 +168,8 @@ function VintageMotif({ motif, isLarge }) {
 }
 
 export default function App() {
+  const isAdminRoute = window.location.pathname.replace(/\/+$/, '') === '/admin'
+
   const [days, setDays] = useState([])
   const [loading, setLoading] = useState(true)
   const [selectedDay, setSelectedDay] = useState(null)
@@ -174,6 +178,13 @@ export default function App() {
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
+
+  const [editorUnlocked, setEditorUnlocked] = useState(
+    () => sessionStorage.getItem('advent_editor_ok') === 'true'
+  )
+  const [pinModalOpen, setPinModalOpen] = useState(false)
+  const [pinInput, setPinInput] = useState('')
+  const [pinError, setPinError] = useState('')
 
   const [form, setForm] = useState({
     title: '',
@@ -184,8 +195,41 @@ export default function App() {
   })
 
   useEffect(() => {
+    if (!isAdminRoute) {
+      setEditMode(false)
+      setPreviewAll(false)
+      setPinModalOpen(false)
+      return
+    }
+
+    if (editorUnlocked) {
+      setEditMode(true)
+    } else {
+      setPinInput('')
+      setPinError('')
+      setPinModalOpen(true)
+    }
+  }, [isAdminRoute, editorUnlocked])
+
+  useEffect(() => {
     fetchDays()
   }, [])
+
+  function handlePinSubmit(e) {
+    e.preventDefault()
+    if (!EDITOR_PIN) {
+      setPinError('Falta configurar VITE_EDITOR_PIN en el entorno')
+      return
+    }
+    if (pinInput === EDITOR_PIN) {
+      sessionStorage.setItem('advent_editor_ok', 'true')
+      setEditorUnlocked(true)
+      setEditMode(true)
+      setPinModalOpen(false)
+    } else {
+      setPinError('Clave incorrecta')
+    }
+  }
 
   async function fetchDays() {
     setLoading(true)
@@ -204,7 +248,7 @@ export default function App() {
   }
 
   function isDayUnlocked(day) {
-    if (previewAll || editMode) return true
+    if (isAdminRoute && editorUnlocked && (previewAll || editMode)) return true
     const now = new Date()
     const unlock = new Date(`${day.unlock_date}T00:00:00`)
     return now >= unlock
@@ -222,7 +266,7 @@ export default function App() {
       voucher_text: day.voucher_text || '',
     })
 
-    if (!day.is_opened && !editMode) {
+    if (!day.is_opened && !(isAdminRoute && editorUnlocked && editMode)) {
       const { data, error } = await supabase
         .from('advent_days')
         .update({ is_opened: true, opened_at: new Date().toISOString() })
@@ -379,31 +423,33 @@ export default function App() {
               </p>
             </div>
 
-            <div className="flex flex-wrap lg:flex-col gap-2">
-              <button
-                onClick={() => setPreviewAll((v) => !v)}
-                className={`flex-1 lg:flex-none inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer ${
-                  previewAll
-                    ? 'bg-[#3d5c52] text-[#f4f1ea] border-[#3d5c52]'
-                    : 'bg-[#ebe6dc] text-[#352920] border-[#d6cfc2] hover:bg-[#e2dbd0]'
-                }`}
-              >
-                <Eye className="w-4 h-4" />
-                {previewAll ? 'Vista previa: ON' : 'Vista previa'}
-              </button>
+            {isAdminRoute && editorUnlocked && (
+              <div className="flex flex-wrap lg:flex-col gap-2">
+                <button
+                  onClick={() => setPreviewAll((v) => !v)}
+                  className={`flex-1 lg:flex-none inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer ${
+                    previewAll
+                      ? 'bg-[#3d5c52] text-[#f4f1ea] border-[#3d5c52]'
+                      : 'bg-[#ebe6dc] text-[#352920] border-[#d6cfc2] hover:bg-[#e2dbd0]'
+                  }`}
+                >
+                  <Eye className="w-4 h-4" />
+                  {previewAll ? 'Vista previa: ON' : 'Vista previa'}
+                </button>
 
-              <button
-                onClick={() => setEditMode((v) => !v)}
-                className={`flex-1 lg:flex-none inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer ${
-                  editMode
-                    ? 'bg-[#b83b36] text-white border-[#b83b36]'
-                    : 'bg-[#ebe6dc] text-[#352920] border-[#d6cfc2] hover:bg-[#e2dbd0]'
-                }`}
-              >
-                <Edit3 className="w-4 h-4" />
-                {editMode ? 'Editando días' : 'Modo editor'}
-              </button>
-            </div>
+                <button
+                  onClick={() => setEditMode((v) => !v)}
+                  className={`flex-1 lg:flex-none inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer ${
+                    editMode
+                      ? 'bg-[#b83b36] text-white border-[#b83b36]'
+                      : 'bg-[#ebe6dc] text-[#352920] border-[#d6cfc2] hover:bg-[#e2dbd0]'
+                  }`}
+                >
+                  <Edit3 className="w-4 h-4" />
+                  {editMode ? 'Editando días' : 'Modo editor'}
+                </button>
+              </div>
+            )}
 
             {/* Árbol decorativo inferior en escritorio */}
             <div className="hidden lg:flex flex-col items-center pt-2 select-none">
@@ -512,6 +558,60 @@ export default function App() {
         </div>
       </div>
 
+      {/* Modal de PIN para /admin */}
+      {pinModalOpen && (
+        <div className="fixed inset-0 z-50 bg-[#241c17]/65 backdrop-blur-xs flex items-center justify-center p-4">
+          <form
+            onSubmit={handlePinSubmit}
+            className="w-full max-w-sm rounded-3xl bg-[#f4f1ea] border-2 border-[#cfc4b4] p-6 text-[#352920] shadow-2xl space-y-4"
+          >
+            <div>
+              <span className="text-xs font-extrabold uppercase tracking-wider text-[#b83b36]">
+                Acceso privado
+              </span>
+              <h2 className="text-xl font-black text-[#241c17]">Clave de editor</h2>
+              <p className="text-xs text-[#6d5d50] mt-1">
+                Ingresa tu PIN para administrar las sorpresas del calendario.
+              </p>
+            </div>
+
+            <input
+              type="password"
+              value={pinInput}
+              onChange={(e) => setPinInput(e.target.value)}
+              placeholder="Escribe tu clave..."
+              autoFocus
+              className="w-full rounded-2xl bg-white border border-[#cfc4b4] px-3.5 py-2 text-sm text-[#241c17] focus:outline-none focus:border-[#b83b36]"
+              required
+            />
+
+            {pinError && (
+              <p className="text-xs font-bold text-[#b83b36]">{pinError}</p>
+            )}
+
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setPinModalOpen(false)
+                  window.history.replaceState({}, '', '/')
+                  setEditMode(false)
+                }}
+                className="px-4 py-2 rounded-2xl bg-[#e5dfd3] text-[#352920] text-xs font-bold cursor-pointer"
+              >
+                Ir al calendario
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 rounded-2xl bg-[#3d5c52] text-[#f4f1ea] text-xs font-bold cursor-pointer"
+              >
+                Entrar
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
       {/* Modal de sorpresa o edición */}
       {selectedDay && (
         <div className="fixed inset-0 z-50 bg-[#241c17]/65 backdrop-blur-xs flex items-center justify-center p-4">
@@ -523,7 +623,9 @@ export default function App() {
                   Día {selectedDay.day_number} · {selectedDay.unlock_date}
                 </span>
                 <h2 className="text-2xl font-black text-[#241c17] mt-0.5">
-                  {editMode ? `Editar Día ${selectedDay.day_number}` : selectedDay.title}
+                  {isAdminRoute && editorUnlocked && editMode
+                    ? `Editar Día ${selectedDay.day_number}`
+                    : selectedDay.title}
                 </h2>
               </div>
               <button
@@ -534,7 +636,7 @@ export default function App() {
               </button>
             </div>
 
-            {editMode ? (
+            {isAdminRoute && editorUnlocked && editMode ? (
               <form onSubmit={handleSaveDay} className="space-y-4">
                 <div>
                   <label className="block text-xs font-bold text-[#4a3b31] mb-1">
