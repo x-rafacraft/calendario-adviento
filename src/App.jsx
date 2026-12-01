@@ -43,6 +43,128 @@ async function compressImage(file, maxWidth = 1400, quality = 0.78) {
   })
 }
 
+// Orden visual y tamaños variados (grandes y pequeños) tanto en celular como en PC
+// Sin col-start/row-start fijos para evitar superposiciones; grid-flow-dense encaja todo limpio
+const COLLAGE_TILES = [
+  [1, 'col-span-2', 'sand', 'sleigh', 'top-right', false],
+  [2, '', 'pink', 'mittens', 'bottom-left', false],
+  [15, '', 'red', 'starburst', 'bottom-right', false],
+  [4, 'row-span-2', 'pink', 'reindeer-blue', 'top-right', false],
+  [5, '', 'sage', 'bell', 'top-right', false],
+  [20, '', 'pink', 'parcel', 'bottom-left', false],
+  [11, 'row-span-2', 'pine', 'snowman', 'top-left', false],
+  [7, '', 'red', 'shooting-star', 'bottom-left', false],
+  [14, 'col-span-2', 'sage', 'snowman-mini', 'bottom-left', false],
+  [8, '', 'pine', 'santa-face', 'bottom-left', false],
+  [10, '', 'red', 'pine-line', 'top-left', false],
+  [12, 'col-span-2', 'pink', 'three-months', 'top-right', false],
+  [13, 'row-span-2', 'red', 'hoho-stack', 'top-right', false],
+  [17, '', 'sand', 'gingerbread', 'top-right', false],
+  [3, 'col-span-2', 'sage', 'cat-hat', 'bottom-left', false],
+  [23, '', 'pink', 'bow', 'top-right', false],
+  [16, '', 'red', 'ornament-ball', 'bottom-left', false],
+  [18, '', 'sand', 'sparkle-star', 'top-left', false],
+  [9, '', 'pine', 'snow-dots', 'bottom-right', false],
+  [19, 'col-span-2', 'sand', 'two-deers', 'top-right', false],
+  [6, '', 'pine', 'candy-pair', 'bottom-left', false],
+  [21, 'row-span-2', 'sage', 'tree-white', 'bottom-right', false],
+  [22, '', 'pink', 'stocking', 'bottom-right', false],
+  [24, 'col-span-2 row-span-2', 'sand', 'feliz-navidad', 'bottom-right', true],
+]
+
+const TONE_CLASSES = {
+  red: 'bg-[#b83b36] hover:bg-[#a3312c] text-[#fff9f2] border-[#9e302b]',
+  pink: 'bg-[#f2b5c4] hover:bg-[#e8a3b4] text-[#4b232c] border-[#e49cb0]',
+  sage: 'bg-[#a3ad93] hover:bg-[#949f83] text-[#283329] border-[#8f9b7e]',
+  pine: 'bg-[#3d5c52] hover:bg-[#334e45] text-[#f4f1ea] border-[#2e473f]',
+  sand: 'bg-[#cfc4b4] hover:bg-[#c2b5a3] text-[#3d3128] border-[#bfb29f]',
+}
+
+function VintageMotif({ motif, isLarge }) {
+  switch (motif) {
+    case 'sleigh':
+      return <span className="text-3xl sm:text-4xl select-none">🛷</span>
+    case 'mittens':
+      return <span className="text-2xl sm:text-3xl select-none">🧤</span>
+    case 'starburst':
+      return <span className="text-2xl sm:text-3xl select-none">✳️</span>
+    case 'reindeer-blue':
+      return <span className="text-4xl sm:text-5xl select-none">🦌</span>
+    case 'bell':
+      return <span className="text-2xl sm:text-3xl select-none">🔔</span>
+    case 'parcel':
+      return <span className="text-2xl sm:text-3xl select-none">📦</span>
+    case 'snowman':
+      return <span className="text-4xl sm:text-5xl select-none">⛄</span>
+    case 'shooting-star':
+      return <span className="text-2xl sm:text-3xl select-none">🌠</span>
+    case 'snowman-mini':
+      return <span className="text-3xl sm:text-4xl select-none">☃️</span>
+    case 'santa-face':
+      return <span className="text-2xl sm:text-3xl select-none">🎅</span>
+    case 'pine-line':
+      return <span className="text-2xl sm:text-3xl select-none">🌲</span>
+    case 'deer-cute':
+      return <span className="text-3xl sm:text-4xl select-none">🦌✨</span>
+    case 'hoho-stack':
+      return (
+        <div className="font-black tracking-tighter text-lg sm:text-2xl leading-none text-[#f4a4b8] select-none text-center">
+          <div>HO</div>
+          <div>HO</div>
+          <div>HO</div>
+        </div>
+      )
+    case 'gingerbread':
+      return <span className="text-2xl sm:text-3xl select-none">🍪</span>
+    case 'cat-hat':
+      return <span className="text-3xl sm:text-4xl select-none">🐱🎄</span>
+    case 'bow':
+      return <span className="text-2xl sm:text-3xl select-none">🎀</span>
+    case 'ornament-ball':
+      return <span className="text-2xl sm:text-3xl select-none">🔮</span>
+    case 'sparkle-star':
+      return <span className="text-2xl sm:text-3xl select-none">✦</span>
+    case 'snow-dots':
+      return <span className="text-2xl sm:text-3xl select-none">❄️</span>
+    case 'two-deers':
+      return <span className="text-3xl sm:text-4xl select-none">🦌 🦌</span>
+    case 'candy-pair':
+      return <span className="text-2xl sm:text-3xl select-none">🍬</span>
+    case 'tree-white':
+      return <span className="text-2xl sm:text-3xl select-none">🎄</span>
+    case 'stocking':
+      return <span className="text-2xl sm:text-3xl select-none">🧦</span>
+    case 'feliz-navidad':
+      return (
+        <div className="flex flex-col items-center justify-center text-center gap-1 select-none px-2">
+          <span className={isLarge ? 'text-4xl sm:text-6xl' : 'text-3xl sm:text-4xl'}>🎅</span>
+          <span
+            className={`font-serif italic font-bold text-[#352920] leading-tight ${
+              isLarge ? 'text-xl sm:text-3xl' : 'text-base sm:text-lg'
+            }`}
+          >
+            Feliz Navidad
+          </span>
+        </div>
+      )
+    case 'three-months':
+      return (
+        <div className="flex flex-col items-center justify-center gap-1 select-none px-2">
+          <div className="flex items-center gap-1.5 text-2xl sm:text-3xl">
+            <span>𓆩❤︎𓆪</span>
+            <span>≽^• ˕ • ྀི≼</span>
+            <span>𓆩❤︎𓆪</span>
+          </div>
+          <span className="text-[11px] sm:text-xs font-black uppercase tracking-[0.16em] px-2.5 py-0.5 rounded-full bg-[#b83b36] text-[#fff9f2] shadow-2xs">
+            3 meses juntos
+          </span>
+        </div>
+      )
+    default:
+      return <span className="text-2xl sm:text-3xl select-none">✨</span>
+  }
+}
+
 export default function App() {
   const [days, setDays] = useState([])
   const [loading, setLoading] = useState(true)
@@ -213,139 +335,200 @@ export default function App() {
   function renderTypeIcon(type) {
     switch (type) {
       case 'photo':
-        return <ImageIcon className="w-4 h-4" />
+        return <ImageIcon className="w-3.5 h-3.5" />
       case 'audio':
-        return <Music className="w-4 h-4" />
+        return <Music className="w-3.5 h-3.5" />
       case 'voucher':
-        return <Ticket className="w-4 h-4" />
+        return <Ticket className="w-3.5 h-3.5" />
       default:
-        return <Mail className="w-4 h-4" />
+        return <Mail className="w-3.5 h-3.5" />
     }
   }
 
+  const daysByNumber = new Map(days.map((d) => [d.day_number, d]))
+
   return (
-    <div className="min-h-screen bg-gradient-to-b from-rose-950 via-red-950 to-stone-950 text-amber-50">
-      <header className="max-w-6xl mx-auto px-4 pt-8 pb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/30 text-amber-200 text-xs font-medium mb-2">
-            <Sparkles className="w-3.5 h-3.5" />
-            Calendario de Adviento · 1 al 24 de Diciembre
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
-            24 Días de Sorpresas para Ti
-          </h1>
-          <p className="text-rose-200/80 text-sm mt-1">
-            Cada día guarda un detalle especial: cartas, fotos y audios para escuchar cuando quieras.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            onClick={() => setPreviewAll((v) => !v)}
-            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium border transition cursor-pointer ${
-              previewAll
-                ? 'bg-amber-400 text-stone-950 border-amber-300'
-                : 'bg-white/10 text-amber-100 border-white/15 hover:bg-white/15'
-            }`}
-          >
-            <Eye className="w-4 h-4" />
-            {previewAll ? 'Vista previa: ON' : 'Vista previa'}
-          </button>
-
-          <button
-            onClick={() => setEditMode((v) => !v)}
-            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium border transition cursor-pointer ${
-              editMode
-                ? 'bg-emerald-400 text-stone-950 border-emerald-300'
-                : 'bg-white/10 text-amber-100 border-white/15 hover:bg-white/15'
-            }`}
-          >
-            <Edit3 className="w-4 h-4" />
-            {editMode ? 'Editando días' : 'Modo editor'}
-          </button>
-        </div>
-      </header>
-
-      <main className="max-w-6xl mx-auto px-4 pb-14">
+    <div className="min-h-screen bg-[#f4f1ea] text-[#352920]">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 pt-5 pb-12">
         {errorMsg && (
-          <div className="mb-5 p-3.5 rounded-xl bg-red-500/20 border border-red-400/40 text-red-100 text-sm">
+          <div className="mb-4 p-3.5 rounded-2xl bg-[#b83b36] text-white text-sm font-medium">
             {errorMsg}
           </div>
         )}
 
-        {loading ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
-            {Array.from({ length: 24 }).map((_, i) => (
-              <div
-                key={i}
-                className="h-32 sm:h-36 rounded-2xl bg-white/5 animate-pulse border border-white/10"
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
-            {days.map((day) => {
-              const unlocked = isDayUnlocked(day)
-              return (
-                <button
-                  key={day.day_number}
-                  onClick={() => handleOpenDay(day)}
-                  disabled={!unlocked}
-                  className={`group relative h-32 sm:h-36 rounded-2xl p-4 text-left flex flex-col justify-between border transition-all ${
-                    unlocked
-                      ? day.is_opened
-                        ? 'bg-amber-100/15 border-amber-300/40 hover:bg-amber-100/25 cursor-pointer'
-                        : 'bg-gradient-to-br from-rose-700/70 to-amber-700/50 border-amber-300/50 hover:scale-[1.02] cursor-pointer shadow-lg shadow-black/25'
-                      : 'bg-stone-900/60 border-white/10 opacity-65 cursor-not-allowed'
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-2xl sm:text-3xl font-extrabold text-amber-200">
-                      {day.day_number}
-                    </span>
-                    {unlocked ? (
-                      <span className="p-1.5 rounded-lg bg-black/25 text-amber-200">
-                        {renderTypeIcon(day.surprise_type)}
-                      </span>
-                    ) : (
-                      <Lock className="w-4 h-4 text-rose-200/60" />
-                    )}
-                  </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          {/* Columna lateral / cabecera estilo póster vintage */}
+          <aside className="lg:col-span-3 flex flex-col justify-between gap-3.5 lg:sticky lg:top-5">
+            <div className="space-y-0.5">
+              <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#6d5d50]">
+                1 al 24 de Diciembre
+              </p>
+              <h1 className="text-2xl sm:text-3xl font-black tracking-tight uppercase text-[#241c17] leading-none">
+                CALENDARIO DE
+              </h1>
+              <div className="flex items-baseline gap-2.5">
+                <p className="font-serif italic text-4xl sm:text-5xl font-bold text-[#b83b36] leading-none">
+                  adviento
+                </p>
+                <p className="text-4xl sm:text-6xl font-black tracking-tight text-[#f2b5c4] leading-none drop-shadow-[0_1px_0_rgba(53,41,32,0.18)]">
+                  2026
+                </p>
+              </div>
+              <p className="text-xs text-[#6d5d50] pt-1 leading-snug">
+                Cada casilla guarda cartas, fotos o notas de voz para abrir día a día.
+              </p>
+            </div>
 
-                  <div>
-                    <p className="text-xs sm:text-sm font-semibold text-white line-clamp-1">
-                      {unlocked ? day.title : `${day.day_number} de diciembre`}
-                    </p>
-                    <p className="text-[11px] text-rose-200/75 mt-0.5">
-                      {!unlocked
-                        ? 'Aún bloqueado'
-                        : day.is_opened
-                          ? 'Abierto'
-                          : '¡Listo para abrir!'}
-                    </p>
-                  </div>
-                </button>
-              )
-            })}
-          </div>
-        )}
-      </main>
+            <div className="flex flex-wrap lg:flex-col gap-2">
+              <button
+                onClick={() => setPreviewAll((v) => !v)}
+                className={`flex-1 lg:flex-none inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer ${
+                  previewAll
+                    ? 'bg-[#3d5c52] text-[#f4f1ea] border-[#3d5c52]'
+                    : 'bg-[#ebe6dc] text-[#352920] border-[#d6cfc2] hover:bg-[#e2dbd0]'
+                }`}
+              >
+                <Eye className="w-4 h-4" />
+                {previewAll ? 'Vista previa: ON' : 'Vista previa'}
+              </button>
 
+              <button
+                onClick={() => setEditMode((v) => !v)}
+                className={`flex-1 lg:flex-none inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer ${
+                  editMode
+                    ? 'bg-[#b83b36] text-white border-[#b83b36]'
+                    : 'bg-[#ebe6dc] text-[#352920] border-[#d6cfc2] hover:bg-[#e2dbd0]'
+                }`}
+              >
+                <Edit3 className="w-4 h-4" />
+                {editMode ? 'Editando días' : 'Modo editor'}
+              </button>
+            </div>
+
+            {/* Árbol decorativo inferior en escritorio */}
+            <div className="hidden lg:flex flex-col items-center pt-2 select-none">
+              <div className="w-0 h-0 border-l-[65px] border-l-transparent border-r-[65px] border-r-transparent border-b-[95px] border-b-[#9aa68a]" />
+              <div className="w-0 h-0 -mt-9 border-l-[85px] border-l-transparent border-r-[85px] border-r-transparent border-b-[115px] border-b-[#9aa68a]" />
+              <div className="w-0 h-0 -mt-11 border-l-[105px] border-l-transparent border-r-[105px] border-r-transparent border-b-[135px] border-b-[#9aa68a]" />
+              <div className="w-6 h-9 bg-[#48665b] rounded-b-sm" />
+            </div>
+          </aside>
+
+          {/* Collage compacto de 24 días (móvil 2 cols con bloques grandes/pequeños, PC 6 cols con grid-flow-dense) */}
+          <main className="lg:col-span-9">
+            {loading ? (
+              <div className="grid grid-cols-2 lg:grid-cols-6 gap-2 sm:gap-2.5">
+                {Array.from({ length: 24 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="h-24 rounded-2xl bg-[#e7e1d6] animate-pulse"
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 lg:grid-cols-6 grid-flow-dense auto-rows-[96px] sm:auto-rows-[108px] gap-2 sm:gap-2.5">
+                {COLLAGE_TILES.map(([dayNum, spanClasses, tone, motif, numPos, isLarge]) => {
+                  const day = daysByNumber.get(dayNum)
+                  if (!day) return null
+
+                  const unlocked = isDayUnlocked(day)
+                  const toneClass = TONE_CLASSES[tone] || TONE_CLASSES.sand
+
+                  return (
+                    <button
+                      key={day.day_number}
+                      onClick={() => handleOpenDay(day)}
+                      disabled={!unlocked}
+                      className={`group relative rounded-2xl p-2.5 sm:p-3 border flex flex-col justify-between transition-all h-full ${spanClasses} ${toneClass} ${
+                        unlocked
+                          ? 'hover:-translate-y-0.5 hover:shadow-md cursor-pointer'
+                          : 'opacity-80 cursor-not-allowed'
+                      }`}
+                    >
+                      {/* Fila superior */}
+                      <div className="w-full flex items-center justify-between gap-1">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-black/10">
+                          {unlocked ? (
+                            <>
+                              {renderTypeIcon(day.surprise_type)}
+                              <span>{day.is_opened ? 'Abierto' : 'Listo'}</span>
+                            </>
+                          ) : (
+                            <>
+                              <Lock className="w-3 h-3" />
+                              <span>{day.day_number} Dic</span>
+                            </>
+                          )}
+                        </span>
+
+                        {numPos === 'top-right' && (
+                          <span className="text-xl sm:text-2xl font-black leading-none">
+                            {day.day_number}
+                          </span>
+                        )}
+                      </div>
+
+                      {numPos === 'top-left' && (
+                        <div className="w-full flex justify-start">
+                          <span className="text-xl sm:text-2xl font-black leading-none">
+                            {day.day_number}
+                          </span>
+                        </div>
+                      )}
+
+                      {/* Motivo central */}
+                      <div className="my-auto flex items-center justify-center">
+                        <VintageMotif motif={motif} isLarge={isLarge} />
+                      </div>
+
+                      {/* Fila inferior */}
+                      <div className="w-full flex items-end justify-between gap-1.5">
+                        {numPos === 'bottom-left' && (
+                          <span className="text-xl sm:text-2xl font-black leading-none shrink-0">
+                            {day.day_number}
+                          </span>
+                        )}
+
+                        <span className="text-[11px] font-semibold truncate opacity-85 text-left flex-1">
+                          {unlocked ? day.title : ''}
+                        </span>
+
+                        {numPos === 'bottom-right' && (
+                          <span
+                            className={`font-black leading-none shrink-0 ${
+                              isLarge ? 'text-2xl sm:text-4xl' : 'text-xl sm:text-2xl'
+                            }`}
+                          >
+                            {day.day_number}
+                          </span>
+                        )}
+                      </div>
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+          </main>
+        </div>
+      </div>
+
+      {/* Modal de sorpresa o edición */}
       {selectedDay && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl bg-stone-900 border border-amber-200/20 p-5 sm:p-6 text-amber-50 shadow-2xl">
+        <div className="fixed inset-0 z-50 bg-[#241c17]/65 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl bg-[#f4f1ea] border-2 border-[#cfc4b4] p-5 sm:p-6 text-[#352920] shadow-2xl">
             <div className="flex items-start justify-between gap-3 mb-4">
               <div>
-                <span className="text-xs uppercase tracking-wider text-amber-300 font-semibold">
+                <span className="inline-flex items-center gap-1 text-xs uppercase tracking-wider text-[#b83b36] font-extrabold">
+                  <Sparkles className="w-3.5 h-3.5" />
                   Día {selectedDay.day_number} · {selectedDay.unlock_date}
                 </span>
-                <h2 className="text-2xl font-bold text-white mt-0.5">
+                <h2 className="text-2xl font-black text-[#241c17] mt-0.5">
                   {editMode ? `Editar Día ${selectedDay.day_number}` : selectedDay.title}
                 </h2>
               </div>
               <button
                 onClick={() => setSelectedDay(null)}
-                className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+                className="p-2 rounded-2xl bg-[#e5dfd3] hover:bg-[#d8d0c1] text-[#352920] cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -354,26 +537,26 @@ export default function App() {
             {editMode ? (
               <form onSubmit={handleSaveDay} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-medium text-rose-200 mb-1">
+                  <label className="block text-xs font-bold text-[#4a3b31] mb-1">
                     Título de la sorpresa
                   </label>
                   <input
                     type="text"
                     value={form.title}
                     onChange={(e) => setForm({ ...form, title: e.target.value })}
-                    className="w-full rounded-xl bg-stone-800 border border-white/15 px-3.5 py-2 text-sm text-white"
+                    className="w-full rounded-2xl bg-white border border-[#cfc4b4] px-3.5 py-2 text-sm text-[#241c17] focus:outline-none focus:border-[#b83b36]"
                     required
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-rose-200 mb-1">
+                  <label className="block text-xs font-bold text-[#4a3b31] mb-1">
                     Tipo de sorpresa
                   </label>
                   <select
                     value={form.surprise_type}
                     onChange={(e) => setForm({ ...form, surprise_type: e.target.value })}
-                    className="w-full rounded-xl bg-stone-800 border border-white/15 px-3.5 py-2 text-sm text-white"
+                    className="w-full rounded-2xl bg-white border border-[#cfc4b4] px-3.5 py-2 text-sm text-[#241c17] focus:outline-none focus:border-[#b83b36]"
                   >
                     <option value="letter">Carta / Mensaje</option>
                     <option value="photo">Foto</option>
@@ -383,24 +566,24 @@ export default function App() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-rose-200 mb-1">
+                  <label className="block text-xs font-bold text-[#4a3b31] mb-1">
                     Mensaje o dedicatoria
                   </label>
                   <textarea
                     rows={4}
                     value={form.message}
                     onChange={(e) => setForm({ ...form, message: e.target.value })}
-                    className="w-full rounded-xl bg-stone-800 border border-white/15 px-3.5 py-2 text-sm text-white"
+                    className="w-full rounded-2xl bg-white border border-[#cfc4b4] px-3.5 py-2 text-sm text-[#241c17] focus:outline-none focus:border-[#b83b36]"
                     required
                   />
                 </div>
 
                 {(form.surprise_type === 'photo' || form.surprise_type === 'audio') && (
-                  <div className="p-3.5 rounded-2xl bg-stone-800/80 border border-white/10 space-y-3">
-                    <label className="block text-xs font-medium text-amber-200">
+                  <div className="p-4 rounded-2xl bg-white border border-dashed border-[#3d5c52] space-y-3">
+                    <label className="block text-xs font-bold text-[#3d5c52]">
                       Subir foto o audio a Supabase Storage (`advent-media`)
                     </label>
-                    <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-400 text-stone-950 text-xs font-semibold cursor-pointer hover:bg-amber-300">
+                    <label className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#3d5c52] text-[#f4f1ea] text-xs font-bold cursor-pointer hover:bg-[#314b43]">
                       <Upload className="w-4 h-4" />
                       {uploading ? 'Subiendo archivo...' : 'Seleccionar archivo'}
                       <input
@@ -417,21 +600,21 @@ export default function App() {
                       placeholder="O pega aquí una URL directa de foto/audio"
                       value={form.media_url}
                       onChange={(e) => setForm({ ...form, media_url: e.target.value })}
-                      className="w-full rounded-xl bg-stone-900 border border-white/15 px-3 py-2 text-xs text-white"
+                      className="w-full rounded-xl bg-[#f4f1ea] border border-[#cfc4b4] px-3 py-2 text-xs text-[#241c17]"
                     />
                   </div>
                 )}
 
                 {form.surprise_type === 'voucher' && (
                   <div>
-                    <label className="block text-xs font-medium text-rose-200 mb-1">
-                      Texto del vale (ej. "Vale por una cena o postre favorito")
+                    <label className="block text-xs font-bold text-[#4a3b31] mb-1">
+                      Texto del vale (ej. "Vale por un helado o cena juntos")
                     </label>
                     <input
                       type="text"
                       value={form.voucher_text}
                       onChange={(e) => setForm({ ...form, voucher_text: e.target.value })}
-                      className="w-full rounded-xl bg-stone-800 border border-white/15 px-3.5 py-2 text-sm text-white"
+                      className="w-full rounded-2xl bg-white border border-[#cfc4b4] px-3.5 py-2 text-sm text-[#241c17]"
                     />
                   </div>
                 )}
@@ -440,14 +623,14 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setSelectedDay(null)}
-                    className="px-4 py-2 rounded-xl bg-white/10 text-sm cursor-pointer"
+                    className="px-4 py-2 rounded-2xl bg-[#e5dfd3] text-[#352920] font-bold text-sm cursor-pointer"
                   >
                     Cerrar
                   </button>
                   <button
                     type="submit"
                     disabled={saving || uploading}
-                    className="px-4 py-2 rounded-xl bg-emerald-400 text-stone-950 font-semibold text-sm cursor-pointer disabled:opacity-50"
+                    className="px-5 py-2 rounded-2xl bg-[#3d5c52] hover:bg-[#314b43] text-[#f4f1ea] font-bold text-sm cursor-pointer disabled:opacity-50"
                   >
                     {saving ? 'Guardando...' : 'Guardar día'}
                   </button>
@@ -456,45 +639,50 @@ export default function App() {
             ) : (
               <div className="space-y-4">
                 {selectedDay.media_url && selectedDay.surprise_type === 'photo' && (
-                  <div className="rounded-2xl overflow-hidden bg-stone-950 border border-white/10">
+                  <div className="bg-white p-3 pb-4 rounded-2xl shadow-sm border border-[#e3dcd0]">
                     <img
                       src={selectedDay.media_url}
                       alt={selectedDay.title}
-                      className="w-full max-h-80 object-cover"
+                      className="w-full max-h-80 object-cover rounded-xl"
                     />
+                    <p className="text-center font-serif italic text-sm text-[#6d5d50] mt-2">
+                      {selectedDay.title}
+                    </p>
                   </div>
                 )}
 
                 {selectedDay.media_url && selectedDay.surprise_type === 'audio' && (
-                  <div className="p-4 rounded-2xl bg-stone-800/90 border border-amber-300/20">
-                    <p className="text-xs text-amber-200 mb-2 font-medium">
+                  <div className="p-4 rounded-2xl bg-white border border-[#cfc4b4]">
+                    <p className="text-xs font-extrabold uppercase tracking-wider text-[#3d5c52] mb-2">
                       Audio del día
                     </p>
                     <audio controls src={selectedDay.media_url} className="w-full" />
                   </div>
                 )}
 
-                <p className="text-rose-100 whitespace-pre-line leading-relaxed text-sm sm:text-base">
-                  {selectedDay.message}
-                </p>
+                <div className="p-4 rounded-2xl bg-white border border-[#e3dcd0]">
+                  <p className="text-[#352920] whitespace-pre-line leading-relaxed text-sm sm:text-base">
+                    {selectedDay.message}
+                  </p>
+                </div>
 
                 {selectedDay.surprise_type === 'voucher' && selectedDay.voucher_text && (
-                  <div className="p-4 rounded-2xl bg-amber-400/15 border border-amber-300/40 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                  <div className="p-4 rounded-2xl bg-[#f2b5c4]/40 border border-[#e49cb0] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
-                      <p className="text-xs uppercase tracking-wider text-amber-300 font-semibold">
+                      <p className="text-xs uppercase tracking-wider text-[#b83b36] font-extrabold">
                         Vale especial
                       </p>
-                      <p className="text-white font-semibold mt-0.5">
+                      <p className="text-[#241c17] font-bold mt-0.5">
                         {selectedDay.voucher_text}
                       </p>
                     </div>
                     <button
                       onClick={handleRedeemVoucher}
                       disabled={selectedDay.voucher_redeemed}
-                      className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 cursor-pointer ${
+                      className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold shrink-0 cursor-pointer ${
                         selectedDay.voucher_redeemed
-                          ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 cursor-default'
-                          : 'bg-amber-400 text-stone-950 hover:bg-amber-300'
+                          ? 'bg-[#3d5c52]/15 text-[#3d5c52] border border-[#3d5c52]/30 cursor-default'
+                          : 'bg-[#b83b36] text-white hover:bg-[#a3312c]'
                       }`}
                     >
                       <CheckCircle2 className="w-4 h-4" />
@@ -506,10 +694,10 @@ export default function App() {
                 <div className="pt-2 flex justify-end">
                   <button
                     onClick={() => setSelectedDay(null)}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-sm font-medium cursor-pointer"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[#b83b36] hover:bg-[#a3312c] text-white text-sm font-bold cursor-pointer"
                   >
                     <Gift className="w-4 h-4" />
-                    Listo
+                    Cerrar sorpresa
                   </button>
                 </div>
               </div>
