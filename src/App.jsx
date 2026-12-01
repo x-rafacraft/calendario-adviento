@@ -388,7 +388,11 @@ export default function App() {
     }
   }
 
-  function renderTypeIcon(type) {
+  function renderTypeIcon(type, isOpened = true) {
+    if (!isOpened) {
+      return <span className="text-[11px] leading-none select-none">✨</span>
+    }
+
     switch (type) {
       case 'photo':
         return <ImageIcon className="w-3.5 h-3.5" />
@@ -511,12 +515,12 @@ export default function App() {
                               ? 'bg-black/10'
                               : day.is_opened
                                 ? 'bg-[#dcd7cd]/90 text-[#595249] border border-[#c7c0b4]'
-                                : 'bg-[#f6c445] text-[#2b1e12] border border-[#e0aa24] shadow-2xs'
+                                : 'bg-[#3c8d5c] text-[#fffdf9] border border-[#2f754a] shadow-2xs'
                           }`}
                         >
                           {unlocked ? (
                             <>
-                              {renderTypeIcon(day.surprise_type)}
+                              {renderTypeIcon(day.surprise_type, day.is_opened)}
                               <span>{day.is_opened ? 'Abierto' : 'Listo'}</span>
                             </>
                           ) : (
