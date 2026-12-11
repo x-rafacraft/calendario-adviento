@@ -1,12 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
   Gift,
-  Lock,
-  Image as ImageIcon,
-  Music,
-  Mail,
-  Ticket,
-  Gamepad2,
   Edit3,
   Eye,
   X,
@@ -14,32 +8,21 @@ import {
   CheckCircle2,
   Sparkles,
 } from 'lucide-react'
-import { supabase } from './supabase'
-import { COLLAGE_TILES, MINIGAME_OPTIONS, TONE_CLASSES } from './config/calendarConfig'
-import { compressImage } from './utils/compressImage'
-import VintageMotif from './components/VintageMotif'
-import SleighRaceMiniGame from './components/SleighRaceMiniGame'
-import CatchGiftsMiniGame from './components/CatchGiftsMiniGame'
-import FirstMeetWalkGame from './components/FirstMeetWalkGame'
+import { MINIGAME_OPTIONS, renderMinigame } from './games/registry'
+import {
+  getAdventDays,
+  markAdventDayOpened,
+  redeemAdventVoucher,
+  saveAdventDay,
+} from './services/adventDays'
+import { uploadAdventMedia } from './services/adventMedia'
+import CalendarGrid from './components/calendar/CalendarGrid'
 
 const EDITOR_PIN = import.meta.env.VITE_EDITOR_PIN || ''
 const DEFAULT_GAME_ID = MINIGAME_OPTIONS[0]?.id || 'catch_gifts'
 
 function getIsAdminHash() {
   return window.location.hash.replace(/^#\/?|\/+$/g, '').toLowerCase() === 'admin'
-}
-
-function renderMiniGameById(gameId) {
-  switch (gameId) {
-    case 'catch_gifts':
-      return <CatchGiftsMiniGame />
-    case 'sleigh_race':
-      return <SleighRaceMiniGame />
-    case 'first_meet_walk':
-      return <FirstMeetWalkGame />
-    default:
-      return null
-  }
 }
 
 export default function App() {
@@ -118,10 +101,7 @@ export default function App() {
   async function fetchDays() {
     setLoading(true)
     setErrorMsg('')
-    const { data, error } = await supabase
-      .from('advent_days')
-      .select('*')
-      .order('day_number', { ascending: true })
+    const { data, error } = await getAdventDays()
 
     if (error) {
       setErrorMsg(`Error cargando días: ${error.message}`)
@@ -157,12 +137,7 @@ export default function App() {
     })
 
     if (!day.is_opened && !(adminHashActive && editorUnlocked && editMode)) {
-      const { data, error } = await supabase
-        .from('advent_days')
-        .update({ is_opened: true, opened_at: new Date().toISOString() })
-        .eq('day_number', day.day_number)
-        .select()
-        .single()
+      const { data, error } = await markAdventDayOpened(day.day_number)
 
       if (!error && data) {
         setDays((prev) =>
@@ -181,23 +156,7 @@ export default function App() {
     setErrorMsg('')
 
     try {
-      const processedFile = await compressImage(file)
-      const ext = processedFile.name.split('.').pop() || 'bin'
-      const filePath = `day-${String(selectedDay.day_number).padStart(2, '0')}/${Date.now()}.${ext}`
-
-      const { error: uploadError } = await supabase.storage
-        .from('advent-media')
-        .upload(filePath, processedFile, { upsert: true })
-
-      if (uploadError) {
-        throw new Error(uploadError.message)
-      }
-
-      const { data: publicUrlData } = supabase.storage
-        .from('advent-media')
-        .getPublicUrl(filePath)
-
-      const url = publicUrlData.publicUrl
+      const { processedFile, url } = await uploadAdventMedia(file, selectedDay.day_number)
       const detectedType = processedFile.type.startsWith('audio/')
         ? 'audio'
         : processedFile.type.startsWith('image/')
@@ -230,19 +189,13 @@ export default function App() {
           ? form.voucher_text || null
           : null
 
-    const { data, error } = await supabase
-      .from('advent_days')
-      .update({
+    const { data, error } = await saveAdventDay(selectedDay.day_number, {
         title: form.title,
         message: form.message,
         surprise_type: form.surprise_type,
         media_url: form.media_url || null,
         voucher_text: nextVoucherText,
-        updated_at: new Date().toISOString(),
       })
-      .eq('day_number', selectedDay.day_number)
-      .select()
-      .single()
 
     if (error) {
       setErrorMsg(`Error guardando: ${error.message}`)
@@ -258,12 +211,7 @@ export default function App() {
   async function handleRedeemVoucher() {
     if (!selectedDay || selectedDay.voucher_redeemed) return
 
-    const { data, error } = await supabase
-      .from('advent_days')
-      .update({ voucher_redeemed: true })
-      .eq('day_number', selectedDay.day_number)
-      .select()
-      .single()
+    const { data, error } = await redeemAdventVoucher(selectedDay.day_number)
 
     if (!error && data) {
       setDays((prev) =>
@@ -272,27 +220,6 @@ export default function App() {
       setSelectedDay(data)
     }
   }
-
-  function renderTypeIcon(type, isOpened = true) {
-    if (!isOpened) {
-      return <span className="text-[11px] leading-none select-none">✨</span>
-    }
-
-    switch (type) {
-      case 'photo':
-        return <ImageIcon className="w-3.5 h-3.5" />
-      case 'audio':
-        return <Music className="w-3.5 h-3.5" />
-      case 'voucher':
-        return <Ticket className="w-3.5 h-3.5" />
-      case 'game':
-        return <Gamepad2 className="w-3.5 h-3.5" />
-      default:
-        return <Mail className="w-3.5 h-3.5" />
-    }
-  }
-
-  const daysByNumber = new Map(days.map((d) => [d.day_number, d]))
 
   const activeGameId =
     selectedDay?.surprise_type === 'game'
@@ -370,109 +297,12 @@ export default function App() {
             </div>
           </aside>
 
-          {/* Collage compacto de 24 días (móvil 2 cols con bloques grandes/pequeños, PC 6 cols con grid-flow-dense) */}
-          <main className="lg:col-span-9">
-            {loading ? (
-              <div className="grid grid-cols-2 lg:grid-cols-6 gap-2 sm:gap-2.5">
-                {Array.from({ length: 24 }).map((_, i) => (
-                  <div
-                    key={i}
-                    className="h-24 rounded-2xl bg-[#e7e1d6] animate-pulse"
-                  />
-                ))}
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 lg:grid-cols-6 grid-flow-dense auto-rows-[96px] sm:auto-rows-[108px] lg:auto-rows-[116px] gap-2 sm:gap-2.5">
-                {COLLAGE_TILES.map(([dayNum, spanClasses, tone, motif, numPos, isLarge]) => {
-                  const day = daysByNumber.get(dayNum)
-                  if (!day) return null
-
-                  const unlocked = isDayUnlocked(day)
-                  const toneClass = TONE_CLASSES[tone] || TONE_CLASSES.sand
-
-                  return (
-                    <button
-                      key={day.day_number}
-                      onClick={() => handleOpenDay(day)}
-                      disabled={!unlocked}
-                      className={`group relative rounded-2xl p-2.5 sm:p-3 border flex flex-col justify-between transition-all h-full ${spanClasses} ${toneClass} ${
-                        unlocked
-                          ? 'hover:-translate-y-0.5 hover:shadow-md cursor-pointer'
-                          : 'opacity-80 cursor-not-allowed'
-                      }`}
-                    >
-                      {/* Fila superior */}
-                      <div className="w-full flex items-center justify-between gap-1">
-                        <span
-                          className={`inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full transition-colors ${
-                            !unlocked
-                              ? 'bg-black/10'
-                              : day.is_opened
-                                ? 'bg-[#dcd7cd]/90 text-[#595249] border border-[#c7c0b4]'
-                                : 'bg-[#3c8d5c] text-[#fffdf9] border border-[#2f754a] shadow-2xs'
-                          }`}
-                        >
-                          {unlocked ? (
-                            <>
-                              {renderTypeIcon(day.surprise_type, day.is_opened)}
-                              <span>{day.is_opened ? 'Abierto' : 'Listo'}</span>
-                            </>
-                          ) : (
-                            <>
-                              <Lock className="w-3 h-3" />
-                              <span>{day.day_number} Dic</span>
-                            </>
-                          )}
-                        </span>
-
-                        {numPos === 'top-right' && (
-                          <span className="text-xl sm:text-2xl font-black leading-none">
-                            {day.day_number}
-                          </span>
-                        )}
-                      </div>
-
-                      {numPos === 'top-left' && (
-                        <div className="w-full flex justify-start">
-                          <span className="text-xl sm:text-2xl font-black leading-none">
-                            {day.day_number}
-                          </span>
-                        </div>
-                      )}
-
-                      {/* Motivo central */}
-                      <div className="my-auto flex items-center justify-center">
-                        <VintageMotif motif={motif} isLarge={isLarge} />
-                      </div>
-
-                      {/* Fila inferior */}
-                      <div className="w-full flex items-end justify-between gap-1.5">
-                        {numPos === 'bottom-left' && (
-                          <span className="text-xl sm:text-2xl font-black leading-none shrink-0">
-                            {day.day_number}
-                          </span>
-                        )}
-
-                        <span className="text-[11px] font-semibold truncate opacity-85 text-left flex-1">
-                          {unlocked ? day.title : ''}
-                        </span>
-
-                        {numPos === 'bottom-right' && (
-                          <span
-                            className={`font-black leading-none shrink-0 ${
-                              isLarge ? 'text-2xl sm:text-4xl' : 'text-xl sm:text-2xl'
-                            }`}
-                          >
-                            {day.day_number}
-                          </span>
-                        )}
-                      </div>
-                    </button>
-                  )
-                })}
-              </div>
-            )}
-          </main>
+          <CalendarGrid
+            days={days}
+            loading={loading}
+            isDayUnlocked={isDayUnlocked}
+            onOpenDay={handleOpenDay}
+          />
         </div>
       </div>
 
@@ -714,7 +544,7 @@ export default function App() {
                   </p>
                 </div>
 
-                {activeGameId && renderMiniGameById(activeGameId)}
+                {activeGameId && renderMinigame(activeGameId)}
 
                 {selectedDay.surprise_type === 'voucher' && selectedDay.voucher_text && (
                   <div className="p-4 rounded-2xl bg-[#f2b5c4]/40 border border-[#e49cb0] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">

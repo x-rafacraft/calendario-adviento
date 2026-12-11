@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Play, RotateCcw, Trophy } from 'lucide-react'
-import { DAY7_ITEMS, getDay7Reward } from '../config/calendarConfig'
+import { DAY7_ITEMS, getDay7Reward } from '../config/minigames'
 
 export default function CatchGiftsMiniGame() {
   const GAME_DURATION = 25

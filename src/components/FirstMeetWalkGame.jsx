@@ -8,7 +8,7 @@ import {
   RotateCcw,
   Sparkles,
 } from 'lucide-react'
-import { DAY12_SCENES } from '../config/calendarConfig'
+import { DAY12_SCENES } from '../config/day12Scenes'
 
 const BOARD_WIDTH = 320
 const BOARD_HEIGHT = 180

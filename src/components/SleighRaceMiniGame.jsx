@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Play, RotateCcw, Trophy, Zap } from 'lucide-react'
-import { getSleighRaceReward } from '../config/calendarConfig'
+import { getSleighRaceReward } from '../config/minigames'
 
 const RACE_DURATION = 30
 const POST_FINISH_COOLDOWN_MS = 2000
