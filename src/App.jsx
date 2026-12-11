@@ -20,6 +20,7 @@ import { compressImage } from './utils/compressImage'
 import VintageMotif from './components/VintageMotif'
 import SleighRaceMiniGame from './components/SleighRaceMiniGame'
 import CatchGiftsMiniGame from './components/CatchGiftsMiniGame'
+import FirstMeetWalkGame from './components/FirstMeetWalkGame'
 
 const EDITOR_PIN = import.meta.env.VITE_EDITOR_PIN || ''
 const DEFAULT_GAME_ID = MINIGAME_OPTIONS[0]?.id || 'catch_gifts'
@@ -34,6 +35,8 @@ function renderMiniGameById(gameId) {
       return <CatchGiftsMiniGame />
     case 'sleigh_race':
       return <SleighRaceMiniGame />
+    case 'first_meet_walk':
+      return <FirstMeetWalkGame />
     default:
       return null
   }
