@@ -231,8 +231,8 @@ export default function SleighRaceMiniGame() {
             <p className="font-bold text-[#241c17]">Premios de carrera:</p>
             <p>• 0 pts: Un cabezazo 🐐</p>
             <p>• 1–599 pts: Dulce o bebida favorita 🍫</p>
-            <p>• 600-899 pts: Elegir peli/serie y snacks de la tarde 🍿</p>
-            <p>• 900+ pts: Sorpresa :3🏆</p>
+            <p>• 600-799 pts: Elegir peli/serie y snacks de la tarde 🍿</p>
+            <p>• 800+ pts: Sorpresa :3🏆</p>
           </div>
           <button
             type="button"

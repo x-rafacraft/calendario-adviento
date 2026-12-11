@@ -32,7 +32,7 @@ export function getDay7Reward(score) {
 }
 
 export function getSleighRaceReward(score) {
-  if (score >= 900) {
+  if (score >= 800) {
     return {
       tier: 'Piloto estrella 🏆',
       prize: 'Te llevo flores el próximo miercoles 🌹',
