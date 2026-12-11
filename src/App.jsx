@@ -6,6 +6,7 @@ import {
   Music,
   Mail,
   Ticket,
+  Gamepad2,
   Edit3,
   Eye,
   X,
@@ -14,15 +15,28 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { supabase } from './supabase'
-import { COLLAGE_TILES, TONE_CLASSES } from './config/calendarConfig'
+import { COLLAGE_TILES, MINIGAME_OPTIONS, TONE_CLASSES } from './config/calendarConfig'
 import { compressImage } from './utils/compressImage'
 import VintageMotif from './components/VintageMotif'
+import SleighRaceMiniGame from './components/SleighRaceMiniGame'
 import CatchGiftsMiniGame from './components/CatchGiftsMiniGame'
 
 const EDITOR_PIN = import.meta.env.VITE_EDITOR_PIN || ''
+const DEFAULT_GAME_ID = MINIGAME_OPTIONS[0]?.id || 'catch_gifts'
 
 function getIsAdminHash() {
   return window.location.hash.replace(/^#\/?|\/+$/g, '').toLowerCase() === 'admin'
+}
+
+function renderMiniGameById(gameId) {
+  switch (gameId) {
+    case 'catch_gifts':
+      return <CatchGiftsMiniGame />
+    case 'sleigh_race':
+      return <SleighRaceMiniGame />
+    default:
+      return null
+  }
 }
 
 export default function App() {
@@ -50,6 +64,7 @@ export default function App() {
     surprise_type: 'letter',
     media_url: '',
     voucher_text: '',
+    game_id: DEFAULT_GAME_ID,
   })
 
   useEffect(() => {
@@ -123,13 +138,19 @@ export default function App() {
   async function handleOpenDay(day) {
     if (!isDayUnlocked(day)) return
 
+    const matchedGame = MINIGAME_OPTIONS.find((g) => g.id === day.voucher_text)
+
     setSelectedDay(day)
     setForm({
       title: day.title || '',
       message: day.message || '',
       surprise_type: day.surprise_type || 'letter',
       media_url: day.media_url || '',
-      voucher_text: day.voucher_text || '',
+      voucher_text: day.surprise_type === 'voucher' ? day.voucher_text || '' : '',
+      game_id:
+        day.surprise_type === 'game'
+          ? matchedGame?.id || DEFAULT_GAME_ID
+          : DEFAULT_GAME_ID,
     })
 
     if (!day.is_opened && !(adminHashActive && editorUnlocked && editMode)) {
@@ -199,6 +220,13 @@ export default function App() {
     setSaving(true)
     setErrorMsg('')
 
+    const nextVoucherText =
+      form.surprise_type === 'game'
+        ? form.game_id || DEFAULT_GAME_ID
+        : form.surprise_type === 'voucher'
+          ? form.voucher_text || null
+          : null
+
     const { data, error } = await supabase
       .from('advent_days')
       .update({
@@ -206,7 +234,7 @@ export default function App() {
         message: form.message,
         surprise_type: form.surprise_type,
         media_url: form.media_url || null,
-        voucher_text: form.voucher_text || null,
+        voucher_text: nextVoucherText,
         updated_at: new Date().toISOString(),
       })
       .eq('day_number', selectedDay.day_number)
@@ -254,12 +282,21 @@ export default function App() {
         return <Music className="w-3.5 h-3.5" />
       case 'voucher':
         return <Ticket className="w-3.5 h-3.5" />
+      case 'game':
+        return <Gamepad2 className="w-3.5 h-3.5" />
       default:
         return <Mail className="w-3.5 h-3.5" />
     }
   }
 
   const daysByNumber = new Map(days.map((d) => [d.day_number, d]))
+
+  const activeGameId =
+    selectedDay?.surprise_type === 'game'
+      ? selectedDay.voucher_text || DEFAULT_GAME_ID
+      : selectedDay?.day_number === 7
+        ? 'catch_gifts'
+        : null
 
   return (
     <div className="min-h-screen bg-[#f4f1ea] text-[#352920]">
@@ -536,15 +573,42 @@ export default function App() {
                   </label>
                   <select
                     value={form.surprise_type}
-                    onChange={(e) => setForm({ ...form, surprise_type: e.target.value })}
+                    onChange={(e) => {
+                      const nextType = e.target.value
+                      setForm((prev) => ({
+                        ...prev,
+                        surprise_type: nextType,
+                        game_id: nextType === 'game' ? prev.game_id || DEFAULT_GAME_ID : prev.game_id,
+                      }))
+                    }}
                     className="w-full rounded-2xl bg-white border border-[#cfc4b4] px-3.5 py-2 text-sm text-[#241c17] focus:outline-none focus:border-[#b83b36]"
                   >
                     <option value="letter">Carta / Mensaje</option>
                     <option value="photo">Foto</option>
                     <option value="audio">Audio / Nota de voz</option>
                     <option value="voucher">Vale especial</option>
+                    <option value="game">Juego</option>
                   </select>
                 </div>
+
+                {form.surprise_type === 'game' && (
+                  <div className="p-4 rounded-2xl bg-white border border-[#cfc4b4] space-y-1.5">
+                    <label className="block text-xs font-bold text-[#3d5c52]">
+                      Seleccionar juego
+                    </label>
+                    <select
+                      value={form.game_id}
+                      onChange={(e) => setForm({ ...form, game_id: e.target.value })}
+                      className="w-full rounded-2xl bg-[#f4f1ea] border border-[#cfc4b4] px-3.5 py-2 text-sm font-medium text-[#241c17] focus:outline-none focus:border-[#3d5c52]"
+                    >
+                      {MINIGAME_OPTIONS.map((game) => (
+                        <option key={game.id} value={game.id}>
+                          {game.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
 
                 <div>
                   <label className="block text-xs font-bold text-[#4a3b31] mb-1">
@@ -647,7 +711,7 @@ export default function App() {
                   </p>
                 </div>
 
-                {selectedDay.day_number === 7 && <CatchGiftsMiniGame />}
+                {activeGameId && renderMiniGameById(activeGameId)}
 
                 {selectedDay.surprise_type === 'voucher' && selectedDay.voucher_text && (
                   <div className="p-4 rounded-2xl bg-[#f2b5c4]/40 border border-[#e49cb0] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">

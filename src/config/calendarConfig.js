@@ -35,6 +35,17 @@ export const TONE_CLASSES = {
   sand: 'bg-[#cfc4b4] hover:bg-[#c2b5a3] text-[#3d3128] border-[#bfb29f]',
 }
 
+export const MINIGAME_OPTIONS = [
+  {
+    id: 'catch_gifts',
+    label: 'Juego del Día 7 · ¡Atrapa los regalos!',
+  },
+  {
+    id: 'sleigh_race',
+    label: 'Juego del Día 11 · Trineo Express (Carreras)',
+  },
+]
+
 export const DAY7_ITEMS = [
   { emoji: '🎁', points: 10, label: '+10' },
   { emoji: '🎁', points: 10, label: '+10' },
@@ -60,6 +71,31 @@ export function getDay7Reward(score) {
     return {
       tier: 'Tercer premio 🍫',
       prize: 'Te llevo snacks cuando vaya por tu casa.',
+    }
+  }
+  return {
+    tier: 'Premio 0 puntos 🎀',
+    prize: 'Un cabezazo 🐐',
+  }
+}
+
+export function getSleighRaceReward(score) {
+  if (score >= 900) {
+    return {
+      tier: 'Piloto estrella 🏆', 
+      prize: 'Te llevo flores el próximo miercoles 🌹',
+    }
+  }
+  if (score >= 600) {
+    return {
+      tier: 'Segundo lugar 🥈',
+      prize: 'Tú eliges la peli/serie y lo que picamos en nuestra próxima tarde juntos 🍿',
+    }
+  }
+  if (score >= 1) {
+    return {
+      tier: 'Tercer lugar 🥉',
+      prize: 'Un dulce o bebida favorita de premio por llegar a la meta 🍫',
     }
   }
   return {
