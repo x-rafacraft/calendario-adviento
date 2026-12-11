@@ -384,8 +384,9 @@ function drawCharacter(ctx, x, y, facing, frame, isWaiting, isSeated = false) {
   const py = Math.round(y)
   const bob = frame ? 1 : 0
   const skin = '#f0c49d'
-  const hair = isWaiting ? '#47372f' : '#6b4537'
+  const hair = isWaiting ? '#47372f' : '#450a0a'
   const shirt = '#171719'
+  const sleeve = isWaiting ? shirt : skin
   const pants = isWaiting ? '#414247' : '#a9d8ed'
 
   pixel(ctx, px - 8, py + 1, 16, 3, '#26342d55')
@@ -402,8 +403,10 @@ function drawCharacter(ctx, x, y, facing, frame, isWaiting, isSeated = false) {
     pixel(ctx, facing === 'left' ? px - 4 : px + 3, py - 14 - bob, 2, 2, '#332821')
   }
   pixel(ctx, px - 5, py - 9 - bob, 10, 9, shirt)
-  pixel(ctx, px - 8, py - 8 - bob, 3, 7, skin)
-  pixel(ctx, px + 5, py - 8 - bob, 3, 7, skin)
+  pixel(ctx, px - 8, py - 8 - bob, 3, 5, sleeve)
+  pixel(ctx, px + 5, py - 8 - bob, 3, 5, sleeve)
+  pixel(ctx, px - 8, py - 3 - bob, 3, 2, skin)
+  pixel(ctx, px + 5, py - 3 - bob, 3, 2, skin)
   if (isSeated) {
     pixel(ctx, px - 5, py - 1, 10, 4, pants)
     pixel(ctx, px - 7, py + 2, 6, 3, pants)
