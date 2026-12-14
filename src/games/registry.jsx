@@ -1,5 +1,6 @@
 import CatchGiftsMiniGame from '../components/CatchGiftsMiniGame'
 import FirstMeetWalkGame from '../components/FirstMeetWalkGame'
+import MemoryHuntMiniGame from '../components/MemoryHuntMiniGame'
 import SleighRaceMiniGame from '../components/SleighRaceMiniGame'
 
 const GAMES = [
@@ -17,6 +18,11 @@ const GAMES = [
     id: 'first_meet_walk',
     label: 'Juego del Día 12 · Caminata por nuestros 3 meses',
     Component: FirstMeetWalkGame,
+  },
+  {
+    id: 'memory_hunt',
+    label: 'Juego del Día 14 · Caza de recuerdos',
+    Component: MemoryHuntMiniGame,
   },
 ]
 
