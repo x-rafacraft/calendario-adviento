@@ -243,6 +243,7 @@ export default function MemoryHuntMiniGame() {
   const [collectedIds, setCollectedIds] = useState([])
   const [memoryPhrase, setMemoryPhrase] = useState('')
   const [memoryPaused, setMemoryPaused] = useState(false)
+  const [continueReady, setContinueReady] = useState(false)
   const [completed, setCompleted] = useState(false)
   const [facing, setFacing] = useState('down')
   const [walkingFrame, setWalkingFrame] = useState(0)
@@ -256,6 +257,7 @@ export default function MemoryHuntMiniGame() {
     setCollectedIds([])
     setMemoryPhrase('')
     setMemoryPaused(false)
+    setContinueReady(false)
     setCompleted(false)
     setFacing('down')
     setWalkingFrame(0)
@@ -403,6 +405,8 @@ export default function MemoryHuntMiniGame() {
   }
 
   function handleContinueFromMemory() {
+    if (!continueReady) return
+
     setMemoryPaused(false)
     setMemoryPhrase('')
 
@@ -410,6 +414,20 @@ export default function MemoryHuntMiniGame() {
       setCompleted(true)
     }
   }
+
+  useEffect(() => {
+    if (!memoryPaused) {
+      setContinueReady(false)
+      return undefined
+    }
+
+    setContinueReady(false)
+    const timer = window.setTimeout(() => {
+      setContinueReady(true)
+    }, 2000)
+
+    return () => window.clearTimeout(timer)
+  }, [memoryPaused])
 
   return (
     <div
@@ -482,9 +500,10 @@ export default function MemoryHuntMiniGame() {
           <button
             type="button"
             onClick={handleContinueFromMemory}
-            className="inline-flex w-full cursor-pointer items-center justify-center rounded-xl bg-[#b83b36] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#a3312c]"
+            disabled={!continueReady}
+            className="inline-flex w-full cursor-pointer items-center justify-center rounded-xl bg-[#b83b36] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#a3312c] disabled:cursor-wait disabled:opacity-60"
           >
-            Continuar
+            {continueReady ? 'Continuar' : 'Cargando recuerdo...'}
           </button>
         </div>
       )}
