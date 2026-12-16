@@ -66,6 +66,34 @@ export default function App() {
   }, [closeDisabled])
 
   useEffect(() => {
+    if (!selectedDay && !pinModalOpen) return undefined
+
+    const scrollY = window.scrollY
+    const bodyStyles = {
+      position: document.body.style.position,
+      top: document.body.style.top,
+      width: document.body.style.width,
+      overflow: document.body.style.overflow,
+    }
+    const htmlOverflow = document.documentElement.style.overflow
+
+    document.body.style.position = 'fixed'
+    document.body.style.top = `-${scrollY}px`
+    document.body.style.width = '100%'
+    document.body.style.overflow = 'hidden'
+    document.documentElement.style.overflow = 'hidden'
+
+    return () => {
+      document.body.style.position = bodyStyles.position
+      document.body.style.top = bodyStyles.top
+      document.body.style.width = bodyStyles.width
+      document.body.style.overflow = bodyStyles.overflow
+      document.documentElement.style.overflow = htmlOverflow
+      window.scrollTo(0, scrollY)
+    }
+  }, [selectedDay, pinModalOpen])
+
+  useEffect(() => {
     function handleHashChange() {
       setAdminHashActive(getIsAdminHash())
     }
@@ -377,7 +405,7 @@ export default function App() {
       {/* Modal de sorpresa o edición */}
       {selectedDay && (
         <div className="fixed inset-0 z-50 bg-[#241c17]/65 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl bg-[#f4f1ea] border-2 border-[#cfc4b4] p-5 sm:p-6 text-[#352920] shadow-2xl">
+          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto overscroll-contain rounded-3xl bg-[#f4f1ea] border-2 border-[#cfc4b4] p-5 sm:p-6 text-[#352920] shadow-2xl">
             <div className="flex items-start justify-between gap-3 mb-4">
               <div>
                 <span className="inline-flex items-center gap-1 text-xs uppercase tracking-wider text-[#b83b36] font-extrabold">
