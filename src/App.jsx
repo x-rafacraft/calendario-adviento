@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import {
   Gift,
   Edit3,
@@ -31,6 +31,7 @@ export default function App() {
   const [days, setDays] = useState([])
   const [loading, setLoading] = useState(true)
   const [selectedDay, setSelectedDay] = useState(null)
+  const [closeDisabled, setCloseDisabled] = useState(false)
   const [editMode, setEditMode] = useState(false)
   const [previewAll, setPreviewAll] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -52,6 +53,17 @@ export default function App() {
     voucher_text: '',
     game_id: DEFAULT_GAME_ID,
   })
+
+  const handleFinalMessageShown = useCallback(() => {
+    setCloseDisabled(true)
+  }, [])
+
+  useEffect(() => {
+    if (!closeDisabled) return undefined
+
+    const timer = window.setTimeout(() => setCloseDisabled(false), 5000)
+    return () => window.clearTimeout(timer)
+  }, [closeDisabled])
 
   useEffect(() => {
     function handleHashChange() {
@@ -124,6 +136,7 @@ export default function App() {
     const matchedGame = MINIGAME_OPTIONS.find((g) => g.id === day.voucher_text)
 
     setSelectedDay(day)
+    setCloseDisabled(false)
     setForm({
       title: day.title || '',
       message: day.message || '',
@@ -544,7 +557,9 @@ export default function App() {
                   </p>
                 </div>
 
-                {activeGameId && renderMinigame(activeGameId)}
+                {activeGameId && renderMinigame(activeGameId, {
+                  onFinalMessageShown: handleFinalMessageShown,
+                })}
 
                 {selectedDay.surprise_type === 'voucher' && selectedDay.voucher_text && (
                   <div className="p-4 rounded-2xl bg-[#f2b5c4]/40 border border-[#e49cb0] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -574,7 +589,8 @@ export default function App() {
                 <div className="pt-2 flex justify-end">
                   <button
                     onClick={() => setSelectedDay(null)}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[#b83b36] hover:bg-[#a3312c] text-white text-sm font-bold cursor-pointer"
+                    disabled={closeDisabled}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[#b83b36] hover:bg-[#a3312c] text-white text-sm font-bold cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <Gift className="w-4 h-4" />
                     Cerrar sorpresa

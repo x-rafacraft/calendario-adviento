@@ -1,6 +1,7 @@
 import CatchGiftsMiniGame from '../components/CatchGiftsMiniGame'
 import FirstMeetWalkGame from '../components/FirstMeetWalkGame'
 import MemoryHuntMiniGame from '../components/MemoryHuntMiniGame'
+import PhotoPuzzleMiniGame from '../components/PhotoPuzzleMiniGame'
 import SleighRaceMiniGame from '../components/SleighRaceMiniGame'
 
 const GAMES = [
@@ -24,11 +25,16 @@ const GAMES = [
     label: 'Juego del Día 14 · Caza de recuerdos',
     Component: MemoryHuntMiniGame,
   },
+  {
+    id: 'photo_puzzle',
+    label: 'Rompecabezas · Nuestra foto',
+    Component: PhotoPuzzleMiniGame,
+  },
 ]
 
 export const MINIGAME_OPTIONS = GAMES.map(({ id, label }) => ({ id, label }))
 
-export function renderMinigame(gameId) {
+export function renderMinigame(gameId, props = {}) {
   const Game = GAMES.find((game) => game.id === gameId)?.Component
-  return Game ? <Game /> : null
+  return Game ? <Game {...props} /> : null
 }
