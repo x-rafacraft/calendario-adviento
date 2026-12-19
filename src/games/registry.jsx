@@ -1,6 +1,7 @@
 import CatchGiftsMiniGame from '../components/CatchGiftsMiniGame'
 import FirstMeetWalkGame from '../components/FirstMeetWalkGame'
 import MemoryHuntMiniGame from '../components/MemoryHuntMiniGame'
+import MemoryPairsMiniGame from '../components/MemoryPairsMiniGame'
 import PhotoPuzzleMiniGame from '../components/PhotoPuzzleMiniGame'
 import SleighRaceMiniGame from '../components/SleighRaceMiniGame'
 
@@ -24,6 +25,11 @@ const GAMES = [
     id: 'memory_hunt',
     label: 'Juego del Día 14 · Caza de recuerdos',
     Component: MemoryHuntMiniGame,
+  },
+  {
+    id: 'memory_pairs',
+    label: 'Juego del Día 19 · Memorama de parejas',
+    Component: MemoryPairsMiniGame,
   },
   {
     id: 'photo_puzzle',
