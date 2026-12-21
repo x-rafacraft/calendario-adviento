@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Sparkles, Volume2, VolumeX } from 'lucide-react'
+import { Sparkles, Ticket, Volume2, VolumeX } from 'lucide-react'
 import { TREE_LIGHTS, TREE_LIGHTS_CONFIG } from '../config/minigames'
 
 const { roundLengths, lightOnMs, lightPauseMs, retryDelayMs, toneDurationMs } = TREE_LIGHTS_CONFIG
@@ -256,10 +256,21 @@ export default function TreeLightsMiniGame() {
           {phase === 'compliment' && <p className="text-lg font-bold text-[#3d5c52]">eres muy buena pasándote los jueguitos &gt;w&lt;♡</p>}
         </div>
       ) : phase === 'message' ? (
-        <div key="message" className="space-y-3 text-center animate-[fade-in_700ms_ease-out_both]" role="status">
-          <p className="text-sm leading-relaxed text-[#352920]">
-            Ya encendiste el árbol mi amor, tal vez te decepciones hoy pero el miercoles lo vez, no hagas mas preguntas &gt;:3.... Bromita preciosa xD pero el miercoles te llega tu sorpresa te amo ♡
-          </p>
+        <div key="message" className="animate-[fade-in_700ms_ease-out_both]" role="status">
+          <div className="relative mx-auto max-w-sm overflow-hidden rounded-2xl border-2 border-dashed border-[#b88736] bg-[#fff9e9] px-5 py-5 text-center shadow-[0_6px_18px_rgba(112,74,59,0.12)] before:absolute before:-left-3 before:top-1/2 before:h-6 before:w-6 before:-translate-y-1/2 before:rounded-full before:bg-white after:absolute after:-right-3 after:top-1/2 after:h-6 after:w-6 after:-translate-y-1/2 after:rounded-full after:bg-white">
+            <div className="mb-3 flex items-center justify-center gap-2 text-[#a66f23]">
+              <Sparkles className="h-4 w-4 animate-pulse" />
+              <span className="text-[11px] font-black uppercase tracking-widest">Vale especial</span>
+              <Sparkles className="h-4 w-4 animate-pulse" />
+            </div>
+            <Ticket className="mx-auto mb-2 h-9 w-9 -rotate-6 text-[#b83b36] drop-shadow-sm" />
+            <p className="font-serif text-lg font-bold leading-relaxed text-[#352920]">
+              Vale por un dibujo hecho por mí especialmente para ti.
+            </p>
+            <div className="mt-4 border-t border-dashed border-[#d8c3a6] pt-2 text-[10px] font-bold uppercase tracking-wider text-[#8a7259]">
+              Hecho con mucho cariño · Para ti ♡
+            </div>
+          </div>
         </div>
       ) : (
         <p className="min-h-5 text-center text-xs font-semibold text-[#5d4e42]" aria-live="polite">
