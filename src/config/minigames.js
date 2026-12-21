@@ -153,3 +153,22 @@ export const COOKIE_BAKING_CONFIG = {
   chocolateGoldenStart: 45,
   chocolateGoldenEnd: 68,
 }
+
+export const TREE_LIGHTS = [
+  { id: 'red', name: 'Roja', color: '#e64b4b', frequency: 392, position: { left: '43%', top: '34%' } },
+  { id: 'blue', name: 'Azul', color: '#4d9ee8', frequency: 440, position: { left: '57%', top: '34%' } },
+  { id: 'gold', name: 'Dorada', color: '#f4c542', frequency: 494, position: { left: '36%', top: '50%' } },
+  { id: 'pink', name: 'Rosa', color: '#ef79b5', frequency: 523, position: { left: '50%', top: '50%' } },
+  { id: 'mint', name: 'Verde', color: '#51c996', frequency: 587, position: { left: '64%', top: '50%' } },
+  { id: 'violet', name: 'Violeta', color: '#a47be5', frequency: 659, position: { left: '32%', top: '68%' } },
+  { id: 'orange', name: 'Naranja', color: '#f18b45', frequency: 698, position: { left: '50%', top: '68%' } },
+  { id: 'cyan', name: 'Turquesa', color: '#42c7cf', frequency: 784, position: { left: '68%', top: '68%' } },
+]
+
+export const TREE_LIGHTS_CONFIG = {
+  roundLengths: [2, 3, 4, 5, 6, 7],
+  lightOnMs: 380,
+  lightPauseMs: 210,
+  retryDelayMs: 850,
+  toneDurationMs: 180,
+}

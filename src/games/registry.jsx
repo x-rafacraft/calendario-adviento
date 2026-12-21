@@ -5,8 +5,14 @@ import MemoryHuntMiniGame from '../components/MemoryHuntMiniGame'
 import MemoryPairsMiniGame from '../components/MemoryPairsMiniGame'
 import PhotoPuzzleMiniGame from '../components/PhotoPuzzleMiniGame'
 import SleighRaceMiniGame from '../components/SleighRaceMiniGame'
+import TreeLightsMiniGame from '../components/TreeLightsMiniGame'
 
 const GAMES = [
+  {
+    id: 'tree_lights',
+    label: 'Encender las luces del árbol',
+    Component: TreeLightsMiniGame,
+  },
   {
     id: 'cookie_baking',
     label: 'Horneando galletas',
