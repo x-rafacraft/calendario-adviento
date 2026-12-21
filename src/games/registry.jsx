@@ -1,4 +1,5 @@
 import CatchGiftsMiniGame from '../components/CatchGiftsMiniGame'
+import CookieBakingMiniGame from '../components/CookieBakingMiniGame'
 import FirstMeetWalkGame from '../components/FirstMeetWalkGame'
 import MemoryHuntMiniGame from '../components/MemoryHuntMiniGame'
 import MemoryPairsMiniGame from '../components/MemoryPairsMiniGame'
@@ -6,6 +7,11 @@ import PhotoPuzzleMiniGame from '../components/PhotoPuzzleMiniGame'
 import SleighRaceMiniGame from '../components/SleighRaceMiniGame'
 
 const GAMES = [
+  {
+    id: 'cookie_baking',
+    label: 'Horneando galletas',
+    Component: CookieBakingMiniGame,
+  },
   {
     id: 'catch_gifts',
     label: 'Juego del Día 7 · ¡Atrapa los regalos!',

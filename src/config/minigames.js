@@ -100,3 +100,56 @@ export const MEMORY_HUNT_MEMORIES = [
 ]
 
 export const MEMORY_HUNT_FINAL_MESSAGE = '¡Muy bien mi amorcito encontraste los 5 recuerdos! Cada momento contigo es un tesoro que quiero conservar siempre. Gracias por elegir caminar a mi lado, te amo mucho ♡.'
+
+export const COOKIE_TYPES = [
+  {
+    id: 'chocolate-chip',
+    name: 'Chispas',
+    emoji: '🍪',
+    ingredients: ['harina', 'mantequilla', 'azucar', 'chispas'],
+  },
+  {
+    id: 'gingerbread',
+    name: 'Jengibre',
+    emoji: '🫚',
+    ingredients: ['harina', 'mantequilla', 'azucar', 'jengibre'],
+  },
+  {
+    id: 'butter',
+    name: 'Mantequilla',
+    emoji: '🧈',
+    ingredients: ['harina', 'mantequilla', 'azucar', 'vainilla'],
+  },
+]
+
+export const COOKIE_INGREDIENTS = [
+  { id: 'harina', name: 'Harina', emoji: '🌾' },
+  { id: 'mantequilla', name: 'Mantequilla', emoji: '🧈' },
+  { id: 'azucar', name: 'Azúcar', emoji: '🍚' },
+  { id: 'chispas', name: 'Chispas', emoji: '🍫' },
+  { id: 'jengibre', name: 'Jengibre', emoji: '🫚' },
+  { id: 'vainilla', name: 'Vainilla', emoji: '🍦' },
+]
+
+export const COOKIE_TOPPINGS = [
+  { id: 'marshmallow', name: 'Malvaviscos', emoji: '☁️' },
+  { id: 'cinnamon', name: 'Canela', emoji: '🟤' },
+  { id: 'cream', name: 'Crema', emoji: '🍦' },
+]
+
+export const COOKIE_BAKING_CONFIG = {
+  ordersToWin: 3,
+  gameSeconds: 100,
+  patienceSeconds: 30,
+  patiencePenalty: 8,
+  mistakePenalty: 4,
+  burnPenalty: 9,
+  ovenTickMs: 100,
+  ovenProgressPerTick: 1.1,
+  cookieGoldenStart: 56,
+  cookieGoldenEnd: 76,
+  temperatureTickMs: 100,
+  temperatureStep: 2.3,
+  chocolateGoldenStart: 45,
+  chocolateGoldenEnd: 68,
+}
