@@ -1,1 +1,25 @@
 @import "tailwindcss";
+
+@keyframes christmas-star-fall {
+  0% {
+    transform: translate3d(0, -30px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  78% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate3d(14px, 150px, 0) rotate(180deg);
+    opacity: 0;
+  }
+}
+
+.christmas-star {
+  animation-name: christmas-star-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  filter: drop-shadow(0 0 4px rgba(255, 242, 189, 0.75));
+}

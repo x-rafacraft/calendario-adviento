@@ -26,7 +26,7 @@ export const COLLAGE_TILES = [
 
   
   [24, 'col-span-2 lg:col-span-2', 'christmas', 'christmas-eve', 'top-right', false],
-  [25, 'col-span-2 row-span-2 sm:row-span-2 lg:col-span-2 lg:row-span-2', 'sand', 'feliz-navidad', 'bottom-right', true],
+  [25, 'col-span-2 row-span-2 sm:row-span-2 lg:col-span-2 lg:row-span-2', 'christmas-red', 'feliz-navidad', 'bottom-right', true],
 
 
 ]
@@ -37,5 +37,6 @@ export const TONE_CLASSES = {
   sage: 'bg-[#a3ad93] hover:bg-[#949f83] text-[#283329] border-[#8f9b7e]',
   pine: 'bg-[#3d5c52] hover:bg-[#334e45] text-[#f4f1ea] border-[#2e473f]',
   sand: 'bg-[#cfc4b4] hover:bg-[#c2b5a3] text-[#3d3128] border-[#bfb29f]',
-  christmas: 'bg-[#8f302b] hover:bg-[#7d2925] text-[#fff6d8] border-[#d0a84f] shadow-[0_0_0_1px_rgba(208,168,79,0.35)_inset]',
+  christmas: 'bg-[#0A693E] hover:bg-[#085A34] text-[#fff6d8] border-[#d0a84f] shadow-[0_0_0_1px_rgba(208,168,79,0.35)_inset]',
+  'christmas-red': 'bg-[#b83b36] hover:bg-[#b83b36] text-[#fff9f2] border-[#9e302b]',
 }

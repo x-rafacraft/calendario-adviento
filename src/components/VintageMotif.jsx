@@ -57,8 +57,8 @@ export default function VintageMotif({ motif, isLarge }) {
         <div className="flex flex-col items-center justify-center text-center gap-1 select-none px-2">
           <span className={isLarge ? 'text-6xl sm:text-7xl' : 'text-3xl sm:text-4xl'}>🎅</span>
           <span
-            className={`font-serif italic font-bold text-[#352920] leading-tight ${
-              isLarge ? 'text-[26px] sm:text-3xl' : 'text-base sm:text-lg'
+            className={`font-serif italic font-bold leading-tight drop-shadow-[0_2px_2px_rgba(53,41,32,0.35)] ${
+              isLarge ? 'text-[26px] sm:text-3xl text-[#fff6d8]' : 'text-base sm:text-lg text-[#352920]'
             }`}
           >
             Feliz Navidad

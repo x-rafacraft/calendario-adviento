@@ -57,7 +57,7 @@ export default function CalendarGrid({ days, loading, isDayUnlocked, onOpenDay }
                     : 'opacity-80 cursor-not-allowed'
                 }`}
               >
-                <div className="w-full flex items-center justify-between gap-1">
+                <div className="relative z-10 w-full flex items-center justify-between gap-1">
                   <span
                     className={`inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full transition-colors ${
                       !unlocked
@@ -95,11 +95,11 @@ export default function CalendarGrid({ days, loading, isDayUnlocked, onOpenDay }
                   </div>
                 )}
 
-                <div className="my-auto flex items-center justify-center">
+                <div className="relative z-10 my-auto flex items-center justify-center">
                   <VintageMotif motif={motif} isLarge={isLarge} />
                 </div>
 
-                <div className="w-full flex items-end justify-between gap-1.5">
+                <div className="relative z-10 w-full flex items-end justify-between gap-1.5">
                   {numPos === 'bottom-left' && (
                     <span className="text-xl sm:text-2xl font-black leading-none shrink-0">
                       {day.day_number}
@@ -122,6 +122,29 @@ export default function CalendarGrid({ days, loading, isDayUnlocked, onOpenDay }
                     </span>
                   )}
                 </div>
+
+                {dayNum === 25 && (
+                  <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+                    {[
+                      ['12%', '0%', '4.8s', '0.4s'],
+                      ['28%', '12%', '5.6s', '1.8s'],
+                      ['46%', '-8%', '4.4s', '0.9s'],
+                      ['61%', '8%', '6.2s', '2.4s'],
+                      ['78%', '-12%', '5.1s', '1.2s'],
+                      ['88%', '18%', '5.8s', '3.1s'],
+                      ['36%', '-18%', '6.4s', '3.8s'],
+                      ['68%', '-3%', '4.9s', '2.8s'],
+                    ].map(([left, top, duration, delay], index) => (
+                      <span
+                        key={index}
+                        className="christmas-star absolute text-[7px] text-[#fff2bd]/75 sm:text-[9px]"
+                        style={{ left, top, animationDuration: duration, animationDelay: delay }}
+                      >
+                        ✦
+                      </span>
+                    ))}
+                  </div>
+                )}
               </button>
             )
           })}
