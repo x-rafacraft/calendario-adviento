@@ -587,6 +587,7 @@ export default function App() {
 
                 {activeGameId && renderMinigame(activeGameId, {
                   onFinalMessageShown: handleFinalMessageShown,
+                  onGameCompleted: handleFinalMessageShown,
                 })}
 
                 {selectedDay.surprise_type === 'voucher' && selectedDay.voucher_text && (

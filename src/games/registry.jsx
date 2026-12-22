@@ -6,6 +6,7 @@ import MemoryPairsMiniGame from '../components/MemoryPairsMiniGame'
 import PhotoPuzzleMiniGame from '../components/PhotoPuzzleMiniGame'
 import SleighRaceMiniGame from '../components/SleighRaceMiniGame'
 import TreeLightsMiniGame from '../components/TreeLightsMiniGame'
+import LostStockingEscapeMiniGame from '../components/LostStockingEscapeMiniGame'
 
 const GAMES = [
   {
@@ -47,6 +48,11 @@ const GAMES = [
     id: 'photo_puzzle',
     label: 'Rompecabezas · Nuestra foto',
     Component: PhotoPuzzleMiniGame,
+  },
+  {
+    id: 'lost_stocking_escape',
+    label: 'La Media Perdida',
+    Component: LostStockingEscapeMiniGame,
   },
 ]
 

@@ -172,3 +172,43 @@ export const TREE_LIGHTS_CONFIG = {
   retryDelayMs: 850,
   toneDurationMs: 180,
 }
+
+export const LOST_STOCKING_ESCAPE_CONFIG = {
+  title: 'La Media Perdida',
+  phases: 4,
+  entrance: {
+    clueItem: 'reloj',
+    searchHint: 'Busca algo que marque la hora, no lo que dé calor ni luz.',
+    question: 'Tengo agujas pero no coso, marco el ritmo pero no bailo, y sé exactamente cuánto falta para medianoche. ¿Qué soy?',
+    hint: 'Es el mismo objeto donde encontraste esta nota.',
+    options: [
+      { id: 'manecilla', label: 'Una manecilla', correct: false },
+      { id: 'reloj', label: 'Un reloj', correct: true },
+      { id: 'calendario', label: 'Un calendario', correct: false },
+    ],
+  },
+  lock: {
+    code: [7, 1, 5],
+    hint: '1º: la cantidad de meses que cumplimos en abril <3. 2º: resta al Rafa menos la Susan. 3º: suma las cifras del día de tu cumpleaños.',
+    clues: [
+      '1er dígito: el dorsal de Cristiano Ronaldo',
+      '2do dígito: por cuantas letras le gana mi nombre al tuyo.',
+      '3er dígito: las cifras de tu día especial de setiembre sumadas entre sí.',
+    ],
+  },
+  stockings: [
+    { id: 'left-red', name: 'Roja de lunares', color: '#b83b36', pattern: 'Lunares', position: 'Izquierda', hasStar: false },
+    { id: 'left-green', name: 'Verde de estrellas', color: '#0A693E', pattern: 'Estrellas', position: 'Izquierda', hasStar: true },
+    { id: 'right-green', name: 'Verde sin estrella', color: '#5f8f67', pattern: 'Rayas', position: 'Derecha', hasStar: false },
+    { id: 'right-pink', name: 'Rosa de estrella', color: '#f2b5c4', pattern: 'Estrellas', position: 'Derecha', hasStar: true },
+  ],
+  stockingCorrectId: 'right-pink',
+  stockingClues: [
+    'No lleva el color clásico de Papá Noel.',
+    'Si está en el lado derecho, no tiene rayas.',
+    'Solo una de las candidatas conservó su estrella.',
+  ],
+  stockingHint: 'Cruza las dos últimas pistas: descarta lo que no tenga estrella y revisa qué queda en pie.',
+  finalMessage:
+    'Mi bonita hermosa, ya casi llegamos al 25 >w< No sabes lo divertido que es hacer esto; me gusta, y mucho más hacerlo por ti, mi preciosa ♡\n\nEstoy muy feliz contigo, mi bonita :\'3 Este mes de diciembre fue muy lindo, ya que hicimos muchas cosas hasta ahora y aún faltan más, mi amor >w<♡\n\nTe amo con todo de mí, y amo todo de ti, mi amor, hasta lo más mínimo. Eres la chica que siempre estuvo en mis sueños y que ahora está a mi lado :\'3♡\n\nMi bonita preciosa, solo quiero que sepas lo que ya sabes xD, pero que no me canso de repetir: te quiero, te adoro, ¡te amooooo!! ♡',
+}
