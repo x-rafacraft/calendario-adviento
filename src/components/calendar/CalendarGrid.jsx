@@ -33,7 +33,7 @@ export default function CalendarGrid({ days, loading, isDayUnlocked, onOpenDay }
     <main className="lg:col-span-9">
       {loading ? (
         <div className="grid grid-cols-2 lg:grid-cols-6 gap-2 sm:gap-2.5">
-          {Array.from({ length: 24 }, (_, index) => (
+          {Array.from({ length: 25 }, (_, index) => (
             <div key={index} className="h-24 rounded-2xl bg-[#e7e1d6] animate-pulse" />
           ))}
         </div>
@@ -51,7 +51,7 @@ export default function CalendarGrid({ days, loading, isDayUnlocked, onOpenDay }
                 key={day.day_number}
                 onClick={() => onOpenDay(day)}
                 disabled={!unlocked}
-                className={`group relative rounded-2xl p-2.5 sm:p-3 border flex flex-col justify-between transition-all h-full ${spanClasses} ${toneClass} ${
+                className={`group relative overflow-hidden rounded-2xl p-2.5 sm:p-3 border flex flex-col justify-between transition-all h-full ${spanClasses} ${toneClass} ${
                   unlocked
                     ? 'hover:-translate-y-0.5 hover:shadow-md cursor-pointer'
                     : 'opacity-80 cursor-not-allowed'
@@ -113,7 +113,9 @@ export default function CalendarGrid({ days, loading, isDayUnlocked, onOpenDay }
                   {numPos === 'bottom-right' && (
                     <span
                       className={`font-black leading-none shrink-0 ${
-                        isLarge ? 'text-2xl sm:text-4xl' : 'text-xl sm:text-2xl'
+                        isLarge
+                          ? 'absolute bottom-2 right-2 z-10 text-3xl sm:bottom-3 sm:right-3 sm:text-4xl lg:static lg:text-4xl'
+                          : 'text-xl sm:text-2xl'
                       }`}
                     >
                       {day.day_number}

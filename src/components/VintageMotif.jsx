@@ -55,10 +55,10 @@ export default function VintageMotif({ motif, isLarge }) {
     case 'feliz-navidad':
       return (
         <div className="flex flex-col items-center justify-center text-center gap-1 select-none px-2">
-          <span className={isLarge ? 'text-4xl sm:text-6xl' : 'text-3xl sm:text-4xl'}>🎅</span>
+          <span className={isLarge ? 'text-6xl sm:text-7xl' : 'text-3xl sm:text-4xl'}>🎅</span>
           <span
             className={`font-serif italic font-bold text-[#352920] leading-tight ${
-              isLarge ? 'text-xl sm:text-3xl' : 'text-base sm:text-lg'
+              isLarge ? 'text-[26px] sm:text-3xl' : 'text-base sm:text-lg'
             }`}
           >
             Feliz Navidad
@@ -75,6 +75,18 @@ export default function VintageMotif({ motif, isLarge }) {
           </div>
           <span className="text-[11px] sm:text-xs font-black uppercase tracking-[0.16em] px-2.5 py-0.5 rounded-full bg-[#b83b36] text-[#fff9f2] shadow-2xs">
             3 meses juntos
+          </span>
+        </div>
+      )
+    case 'christmas-eve':
+      return (
+        <div className="flex max-w-full flex-col items-center justify-center text-center select-none px-2">
+          <div className="flex items-center gap-1">
+            <span className="text-lg sm:text-2xl drop-shadow-md">🌙</span>
+            <span className="text-lg sm:text-2xl drop-shadow-md">🎄</span>
+          </div>
+          <span className="mt-0.5 font-serif italic font-bold leading-tight text-white text-xs sm:text-base drop-shadow-[0_2px_2px_rgba(53,41,32,0.35)] whitespace-nowrap">
+            Nochebuena
           </span>
         </div>
       )

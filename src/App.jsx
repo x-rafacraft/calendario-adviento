@@ -283,7 +283,7 @@ export default function App() {
           <aside className="lg:col-span-3 flex flex-col justify-between gap-3.5 lg:sticky lg:top-5 min-w-0">
             <div className="space-y-0.5 min-w-0">
               <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#6d5d50]">
-                1 al 24 de Diciembre
+                1 al 25 de Diciembre
               </p>
               <h1 className="text-2xl sm:text-3xl font-black tracking-tight uppercase text-[#241c17] leading-none">
                 CALENDARIO DE
