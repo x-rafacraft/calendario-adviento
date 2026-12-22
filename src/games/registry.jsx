@@ -1,4 +1,5 @@
 import CatchGiftsMiniGame from '../components/CatchGiftsMiniGame'
+import ChristmasTreeQuestMiniGame from '../components/ChristmasTreeQuestMiniGame'
 import CookieBakingMiniGame from '../components/CookieBakingMiniGame'
 import FirstMeetWalkGame from '../components/FirstMeetWalkGame'
 import MemoryHuntMiniGame from '../components/MemoryHuntMiniGame'
@@ -53,6 +54,11 @@ const GAMES = [
     id: 'lost_stocking_escape',
     label: 'La Media Perdida',
     Component: LostStockingEscapeMiniGame,
+  },
+  {
+    id: 'christmas_tree_quest',
+    label: 'Juego del Día 25 · Camino al Árbol de Navidad',
+    Component: ChristmasTreeQuestMiniGame,
   },
 ]
 

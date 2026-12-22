@@ -212,3 +212,44 @@ export const LOST_STOCKING_ESCAPE_CONFIG = {
   finalMessage:
     'Mi bonita hermosa, ya casi llegamos al 25 >w< No sabes lo divertido que es hacer esto; me gusta, y mucho más hacerlo por ti, mi preciosa ♡\n\nEstoy muy feliz contigo, mi bonita :\'3 Este mes de diciembre fue muy lindo, ya que hicimos muchas cosas hasta ahora y aún faltan más, mi amor >w<♡\n\nTe amo con todo de mí, y amo todo de ti, mi amor, hasta lo más mínimo. Eres la chica que siempre estuvo en mis sueños y que ahora está a mi lado :\'3♡\n\nMi bonita preciosa, solo quiero que sepas lo que ya sabes xD, pero que no me canso de repetir: te quiero, te adoro, ¡te amooooo!! ♡',
 }
+
+export const CHRISTMAS_TREE_QUEST_CONFIG = {
+  title: 'Camino al Árbol de Navidad',
+  coupleCloser: 'Rafael: “Lo encendimos juntos, mi amor.”\nSusan: “Y lo mejor fue tenerte a mi lado.”',
+  nearTreeDialogue: {
+    rafael: 'Ya casi, mi bonita. ¿Encendemos el árbol juntos?',
+    susan: 'Sí, Rafael. ¡Vamos los dos! ✨',
+  },
+  talkPhrases: [
+    'Rafael: “Si el árbol se apaga, yo llevo una linterna… y tú llevas la sonrisa.”',
+    'Susan: “Mira nomás, Rafael ya quiere repartir instrucciones navideñas.”',
+    'Rafael: “Parece que hasta la nieve sabe que somos equipo.”',
+  ],
+  finalMessage: '¡Feliz Navidad, mi amor! Gracias por acompañarme en cada mapa y encender juntos nuestro árbol. Te amo mucho ♡',
+  maps: [
+    {
+      id: 'plaza-lights', name: 'Plaza · Luces', itemIcon: '💡', itemName: 'series de luces', required: 3,
+      phrase: 'Encontraste una serie de luces. El camino ya empieza a brillar.',
+      dialogue: { rafael: 'Una luz menos perdida, mi bonita.', susan: '¡Vamos, juntos encontramos todas!' },
+      items: [{ id: 'light-1', x: 18, y: 66 }, { id: 'light-2', x: 52, y: 48 }, { id: 'light-3', x: 82, y: 72 }],
+    },
+    {
+      id: 'avenue-ornaments', name: 'Avenida · Esferas', itemIcon: '🎄', itemName: 'esferas navideñas', required: 3,
+      phrase: 'La esfera encontró su lugar. El árbol necesita más color.',
+      dialogue: { rafael: 'Yo cuido el camino mientras tú encuentras los adornos.', susan: 'Perfecto, mi equipo favorito.' },
+      items: [{ id: 'ornament-1', x: 20, y: 52 }, { id: 'ornament-2', x: 48, y: 74 }, { id: 'ornament-3', x: 78, y: 42 }],
+    },
+    {
+      id: 'mirador-star', name: 'Mirador · Estrella', itemIcon: '⭐', itemName: 'estrella', required: 1,
+      phrase: 'La estrella estaba esperando este viaje. La llevamos al árbol.',
+      dialogue: { rafael: 'Esta estrella brilla casi como tú.', susan: 'Ay, Rafael… ahora sí tenemos todo.' },
+      items: [{ id: 'star-1', x: 50, y: 34 }],
+    },
+    {
+      id: 'final-tree', name: 'El Árbol · Final', itemIcon: '🎄', itemName: 'árbol apagado', required: 1,
+      phrase: 'El árbol está encendido. ¡Feliz Navidad!',
+      dialogue: { rafael: '¿Listos para encenderlo juntos?', susan: 'Sí, mi amor. Presiona el árbol.' },
+      items: [{ id: 'tree-1', x: 50, y: 46 }],
+    },
+  ],
+}
