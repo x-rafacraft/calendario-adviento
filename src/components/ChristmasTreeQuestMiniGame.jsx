@@ -350,21 +350,7 @@ function drawMap(ctx, mapIndex, treeLit, flicker) {
   } else if (mapIndex === 1) {
     drawParkMap(ctx, flicker)
   } else if (mapIndex === 2) {
-    pixel(ctx, 0, 0, 320, 96, '#152238')
-    pixel(ctx, 0, 56, 320, 40, '#223654')
-    pixel(ctx, 234, 14, 30, 30, '#f8dda033')
-    pixel(ctx, 238, 18, 22, 22, '#f4c542')
-    pixel(ctx, 243, 23, 12, 12, '#fff6cc')
-    for (let x = 0; x < 320; x += 40) {
-      pixel(ctx, x, 68, 42, 28, '#3a506b')
-      pixel(ctx, x + 14, 58, 16, 10, '#e8eef2')
-    }
-    pixel(ctx, 0, 92, 320, 88, '#5c7868')
-    pixel(ctx, 0, 128, 320, 52, '#9e9786')
-    pixel(ctx, 0, 92, 320, 4, '#cfd6d2')
-    for (let x = 6, i = 0; x < 320; x += 22, i++) {
-      pixel(ctx, x, 86, 4, 12, i % 2 === 0 ? '#8d9994' : '#6b7280')
-    }
+    drawSunMiradorMap(ctx, flicker)
   } else {
     pixel(ctx, 0, 0, 320, 118, '#162436')
     pixel(ctx, 0, 118, 320, 62, '#486b58')
@@ -533,14 +519,8 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
         const py = (item.y / 100) * BOARD_HEIGHT
         if (mapIndex === 1) {
           drawOrnamentBall(ctx, px, py, index, flicker)
-        } else {
-          pixel(ctx, px - 6, py - 6, 12, 12, '#fff2bd')
-          ctx.font = '13px monospace'
-          ctx.textAlign = 'center'
-          ctx.textBaseline = 'middle'
-          ctx.fillStyle = '#fff9f2'
-          ctx.fillText(map.itemIcon, px, py)
-          ctx.textBaseline = 'alphabetic'
+        } else if (mapIndex === 2) {
+          drawStarPixel(ctx, px, py, flicker)
         }
       })
     }
@@ -799,7 +779,7 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
       {status === 'playing' && (
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#5d4e42]">
-            <span>Mapa {mapIndex + 1}/4 · {mapIndex === 0 ? 'Tocada · Luces' : map.name}</span>
+            <span>Mapa {mapIndex + 1}/4 · {mapIndex === 0 ? 'Luces' : map.name}</span>
             {mapIndex < 3 ? (
               <span>{collectedIds.length}/{stageRequired}</span>
             ) : (
@@ -836,7 +816,7 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
       {status === 'idle' && (
         <div className="space-y-3">
           <p className="text-xs leading-relaxed text-[#5d4e42]">
-            Empiezan en una tocada navideña para revisar la isla del staff, 3 contenedores y la guirnalda del carrito de comida, luego juntan esferas y la estrella para encender el árbol.
+            Empecemos a buscar todo miamorcito ♡.
           </p>
           <button
             type="button"
@@ -899,7 +879,7 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
         <>
           <p className="text-xs text-[#5d4e42]">
             {mapIndex === 0
-              ? 'Revisen los contenedores y la luz del carrito de comida.'
+              ? 'Encuentra las 4 luces de navidad.'
               : mapIndex < 3
                 ? `Caminen juntos para recoger ${map.itemName}.`
                 : 'Lleguen juntos frente al árbol.'}
@@ -1144,4 +1124,71 @@ function drawParkMap(ctx, flicker) {
   }
   pixel(ctx, 72, 24, 5, 16, '#5d4537')
   pixel(ctx, 243, 24, 5, 16, '#5d4537')
+}
+
+function drawSunMiradorMap(ctx, flicker) {
+  pixel(ctx, 0, 0, 320, 96, '#10172c')
+  pixel(ctx, 0, 96, 224, 84, '#24334b')
+
+  const stars = [
+    [18, 18], [46, 32], [74, 14], [112, 24], [144, 12],
+    [176, 31], [208, 16], [238, 27], [278, 13], [306, 36],
+    [92, 48], [260, 50], [32, 58], [190, 54], [294, 62],
+  ]
+  stars.forEach(([x, y], index) => {
+    pixel(ctx, x, y, flicker && index % 3 === 0 ? 3 : 2, flicker && index % 3 === 0 ? 3 : 2, '#fff8dc')
+  })
+
+  pixel(ctx, 0, 92, 320, 8, '#87918e')
+  pixel(ctx, 0, 100, 320, 80, '#c8b995')
+  for (let y = 108; y < 180; y += 14) pixel(ctx, 0, y, 320, 3, '#9f9278')
+  for (let x = 8; x < 320; x += 32) pixel(ctx, x, 104, 3, 76, '#ded1ac')
+
+  pixel(ctx, 14, 118, 292, 8, '#9a8165')
+  pixel(ctx, 26, 126, 268, 10, '#b69a78')
+  pixel(ctx, 38, 136, 244, 12, '#d1b98f')
+  pixel(ctx, 50, 148, 220, 14, '#b49a73')
+
+  pixel(ctx, 18, 94, 46, 14, '#4f5f50')
+  pixel(ctx, 22, 82, 38, 18, '#466c4b')
+  pixel(ctx, 256, 94, 46, 14, '#4f5f50')
+  pixel(ctx, 260, 82, 38, 18, '#466c4b')
+  for (const [gx, gy] of [[28,84],[44,88],[266,86],[282,82]]) {
+    pixel(ctx, gx - 3, gy - 5, 6, 10, '#5e8b62')
+    pixel(ctx, gx - 7, gy - 1, 5, 5, '#79a66d')
+    pixel(ctx, gx + 3, gy - 2, 5, 6, '#79a66d')
+  }
+
+  for (const lx of [74,246]) {
+    if (flicker) pixel(ctx, lx - 13, 58, 26, 28, '#f4c54222')
+    pixel(ctx, lx - 2, 72, 4, 34, '#4c4a43')
+    pixel(ctx, lx - 7, 68, 14, 5, '#685f50')
+    pixel(ctx, lx - 5, 73, 10, 9, flicker ? '#ffe082' : '#d9b86a')
+    pixel(ctx, lx - 2, 76, 4, 4, '#fff3b0')
+  }
+
+  const tx = 160
+  const ty = 112
+  pixel(ctx, tx - 7, ty + 4, 14, 18, '#5d4537')
+  pixel(ctx, tx - 28, ty - 10, 56, 18, '#1f5138')
+  pixel(ctx, tx - 22, ty - 26, 44, 18, '#286846')
+  pixel(ctx, tx - 14, ty - 40, 28, 16, '#357d56')
+  pixel(ctx, tx - 8, ty - 50, 16, 12, '#429166')
+
+  pixel(ctx, tx - 20, ty - 4, 4, 4, '#72efdd')
+  pixel(ctx, tx + 12, ty - 8, 4, 4, '#f2b5c4')
+  pixel(ctx, tx - 4, ty - 20, 4, 4, '#ffd166')
+  pixel(ctx, tx + 8, ty - 30, 4, 4, '#ff595e')
+}
+
+function drawStarPixel(ctx, px, py, flicker) {
+  const cx = Math.round(px)
+  const cy = Math.round(py)
+  const color = flicker ? '#fff3b0' : '#f4c542'
+  if (flicker) pixel(ctx, cx - 18, cy - 18, 36, 36, '#f4c54222')
+  pixel(ctx, cx - 2, cy - 14, 5, 28, color)
+  pixel(ctx, cx - 14, cy - 2, 28, 5, color)
+  pixel(ctx, cx - 10, cy - 10, 20, 20, color)
+  pixel(ctx, cx - 7, cy - 7, 14, 14, '#ffd166')
+  pixel(ctx, cx - 3, cy - 3, 6, 6, '#fff8dc')
 }
