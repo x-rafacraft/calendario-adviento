@@ -4,7 +4,6 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUp,
-  MessageCircle,
   Play,
   RotateCcw,
   Sparkles,
@@ -18,10 +17,39 @@ const START_SUSAN = { x: 46, y: 86 }
 const START_RAFA = { x: 53, y: 86 }
 const TREE_POS = { x: 50, y: 46 }
 
-const COUPLE_CHAT_LINES = [
-  'Rafa: “¡Ese riff navideño sí que prende las luces!”',
-  'Susan: “Contigo hasta el final de los mapas ♡”',
-  'Rafa: “Cada adorno que juntamos vale por este diciembre.”',
+const STAGE_CONTAINERS = [
+  {
+    id: 'staff-box',
+    kind: 'box',
+    x: 122,
+    y: 128,
+    phrase: '¡Rescataron una serie de luces de la caja junto al staff!',
+    dialogue: 'Rafa: “¡Primera luz rescatada!” · Susan: “Mira cómo brilla con el ritmo.”',
+  },
+  {
+    id: 'speaker-rack',
+    kind: 'rack',
+    x: 44,
+    y: 96,
+    phrase: '¡Encontraron luces guardadas en el rack del parlante!',
+    dialogue: 'Susan: “Estaban bien escondidas detrás del sonido.” · Rafa: “¡Gran hallazgo!”',
+  },
+  {
+    id: 'xmas-chest',
+    kind: 'chest',
+    x: 274,
+    y: 96,
+    phrase: '¡Abrieron el baúl navideño y sacaron luces cálidas!',
+    dialogue: 'Rafa: “Un baúl navideño en plena tocada.” · Susan: “Ya falta poquito.”',
+  },
+  {
+    id: 'food-cart-light',
+    kind: 'cart',
+    x: 268,
+    y: 154,
+    phrase: '¡Desengancharon la guirnalda de luces del carrito de comida!',
+    dialogue: 'Rafa: “¡Tenemos todas las luces <3!” · Susan: “Vamos por lo demás.”',
+  },
 ]
 
 function pixel(ctx, x, y, width, height, color) {
@@ -80,32 +108,39 @@ function drawBandMember(ctx, x, y, opts) {
   const bob = opts.bob ? 1 : 0
 
   pixel(ctx, px - 6, py + 1, 12, 2, '#00000055')
-  // Piernas
   pixel(ctx, px - 4, py - 5, 3, 6, opts.pants)
   pixel(ctx, px + 1, py - 5, 3, 6, opts.pants)
-  // Torso
   pixel(ctx, px - 5, py - 13 - bob, 10, 8, opts.shirt)
-  // Cabeza y cabello
+  pixel(ctx, px - 7, py - 12 - bob, 2, 5, '#f0c49d')
+  pixel(ctx, px + 5, py - 12 - bob, 2, 5, '#f0c49d')
   pixel(ctx, px - 4, py - 20 - bob, 8, 7, '#f0c49d')
   pixel(ctx, px - 5, py - 21 - bob, 10, 3, opts.hair)
-  // Ojos
   pixel(ctx, px - 2, py - 17 - bob, 1, 2, '#241c17')
   pixel(ctx, px + 2, py - 17 - bob, 1, 2, '#241c17')
 
-  // Instrumento opcional
   if (opts.instrument === 'guitar') {
-    pixel(ctx, px - 7, py - 11 - bob, 14, 5, '#d97706')
-    pixel(ctx, px + 5, py - 13 - bob, 5, 2, '#cbd5e1')
+    pixel(ctx, px - 2, py - 13 - bob, 4, 4, '#78350f')
+    pixel(ctx, px - 8, py - 11 - bob, 6, 5, '#d97706')
+    pixel(ctx, px - 6, py - 10 - bob, 2, 2, '#fef3c7')
+    pixel(ctx, px + 2, py - 12 - bob, 8, 2, '#cbd5e1')
+    pixel(ctx, px + 9, py - 13 - bob, 3, 3, '#475569')
   } else if (opts.instrument === 'bass') {
-    pixel(ctx, px - 7, py - 11 - bob, 14, 5, '#991b1b')
-    pixel(ctx, px - 9, py - 13 - bob, 4, 2, '#94a3b8')
+    pixel(ctx, px - 2, py - 13 - bob, 4, 4, '#450a0a')
+    pixel(ctx, px + 2, py - 11 - bob, 6, 5, '#b91c1c')
+    pixel(ctx, px + 4, py - 10 - bob, 2, 2, '#fecaca')
+    pixel(ctx, px - 11, py - 12 - bob, 9, 2, '#94a3b8')
+    pixel(ctx, px - 13, py - 13 - bob, 3, 3, '#1e293b')
+  } else if (opts.instrument === 'drums') {
+    pixel(ctx, px - 10, py - 15 - bob, 5, 2, '#fde68a')
+    pixel(ctx, px + 5, py - 14 + bob, 5, 2, '#fde68a')
   } else if (opts.instrument === 'mic') {
-    pixel(ctx, px + 6, py - 18, 2, 18, '#94a3b8')
-    pixel(ctx, px + 5, py - 19, 4, 3, '#334155')
+    pixel(ctx, px + 6, py - 19, 2, 19, '#94a3b8')
+    pixel(ctx, px + 5, py - 21, 4, 3, '#334155')
+    pixel(ctx, px + 6, py - 22, 2, 1, '#f8fafc')
   }
 }
 
-function drawCrowdMember(ctx, x, y, shirt, hair, armUp) {
+function drawCrowdMember(ctx, x, y, shirt, hair, armUp, hatColor) {
   const px = Math.round(x)
   const py = Math.round(y)
   const bob = armUp ? 1 : 0
@@ -114,18 +149,102 @@ function drawCrowdMember(ctx, x, y, shirt, hair, armUp) {
   pixel(ctx, px - 4, py - 11 - bob, 8, 11, shirt)
   pixel(ctx, px - 4, py - 18 - bob, 8, 7, '#e8b994')
   pixel(ctx, px - 5, py - 19 - bob, 10, 3, hair)
+
+  if (hatColor) {
+    pixel(ctx, px - 4, py - 22 - bob, 8, 3, hatColor)
+    pixel(ctx, px + 3, py - 24 - bob, 3, 3, '#f8fafc')
+  }
+
   if (armUp) {
-    pixel(ctx, px - 6, py - 16 - bob, 2, 6, '#e8b994')
-    pixel(ctx, px + 4, py - 15 - bob, 2, 5, '#e8b994')
+    pixel(ctx, px - 6, py - 17 - bob, 2, 6, '#e8b994')
+    pixel(ctx, px + 4, py - 16 - bob, 2, 5, '#e8b994')
+  }
+}
+
+function drawStaffBooth(ctx, flicker) {
+  const x = 160
+  const y = 114
+
+  pixel(ctx, x - 22, y - 8, 44, 14, '#1e293b')
+  pixel(ctx, x - 20, y - 6, 40, 4, '#0f172a')
+  const leds = ['#ff595e', '#ffd166', '#72efdd', '#f2b5c4', '#ffe082']
+  leds.forEach((col, i) => {
+    pixel(ctx, x - 17 + i * 7, y - 5, 4, 2, flicker ? col : leds[(i + 2) % leds.length])
+  })
+
+  drawBandMember(ctx, x, y - 6, {
+    shirt: '#f59e0b',
+    pants: '#1e293b',
+    hair: '#292524',
+    instrument: 'none',
+    bob: flicker,
+  })
+
+  pixel(ctx, x - 28, y - 16, 2, 24, '#94a3b8')
+  pixel(ctx, x + 26, y - 16, 2, 24, '#94a3b8')
+  pixel(ctx, x - 28, y - 16, 56, 2, '#cbd5e1')
+  pixel(ctx, x - 28, y + 6, 56, 2, '#cbd5e1')
+  for (let rx = x - 22; rx <= x + 22; rx += 6) {
+    pixel(ctx, rx, y - 15, 1, 22, '#64748b')
+  }
+}
+
+function drawContainer(ctx, item, flicker, found) {
+  const px = Math.round(item.x)
+  const py = Math.round(item.y)
+
+  pixel(ctx, px - 12, py + 5, 24, 3, '#00000055')
+
+  if (item.kind === 'box') {
+    pixel(ctx, px - 10, py - 6, 20, 11, '#8b5a2b')
+    pixel(ctx, px - 11, py - 8, 22, 3, '#a47148')
+    pixel(ctx, px - 6, py - 2, 12, 3, '#f4c542')
+  } else if (item.kind === 'rack') {
+    pixel(ctx, px - 11, py - 8, 22, 13, '#334155')
+    pixel(ctx, px - 9, py - 6, 18, 9, '#1e293b')
+    pixel(ctx, px - 11, py - 8, 3, 3, '#cbd5e1')
+    pixel(ctx, px + 8, py - 8, 3, 3, '#cbd5e1')
+    pixel(ctx, px - 11, py + 2, 3, 3, '#cbd5e1')
+    pixel(ctx, px + 8, py + 2, 3, 3, '#cbd5e1')
+    pixel(ctx, px - 6, py - 3, 12, 2, '#72efdd')
+  } else if (item.kind === 'chest') {
+    pixel(ctx, px - 11, py - 6, 22, 11, '#5c2c16')
+    pixel(ctx, px - 12, py - 9, 24, 4, '#7c3f1d')
+    pixel(ctx, px - 11, py - 5, 2, 10, '#f4c542')
+    pixel(ctx, px + 9, py - 5, 2, 10, '#f4c542')
+    pixel(ctx, px - 2, py - 3, 4, 4, '#ffd166')
+  } else if (item.kind === 'cart') {
+    pixel(ctx, px - 17, py - 4, 34, 11, '#f4f1ea')
+    pixel(ctx, px - 15, py - 2, 18, 5, '#7c2d12')
+    for (let sx = -18; sx < 18; sx += 6) {
+      pixel(ctx, px + sx, py - 12, 6, 8, (sx / 6) % 2 === 0 ? '#b83b36' : '#fff8f0')
+    }
+    pixel(ctx, px - 14, py + 7, 5, 5, '#1e293b')
+    pixel(ctx, px + 9, py + 7, 5, 5, '#1e293b')
+    pixel(ctx, px - 13, py + 8, 3, 3, '#cbd5e1')
+    pixel(ctx, px + 10, py + 8, 3, 3, '#cbd5e1')
+
+    if (!found) {
+      const bulbColors = flicker
+        ? ['#ffe082', '#ff595e', '#72efdd', '#f2b5c4', '#ffe082']
+        : ['#ff595e', '#ffe082', '#f2b5c4', '#72efdd', '#ff595e']
+      bulbColors.forEach((col, i) => {
+        pixel(ctx, px - 14 + i * 7, py - 14, 3, 3, col)
+      })
+    }
+  }
+
+  if (item.kind !== 'cart' && !found) {
+    const glow = flicker ? '#fff3b0' : '#f2b5c4'
+    pixel(ctx, px + 8, py - 9, 2, 2, glow)
+    pixel(ctx, px - 10, py - 8, 1, 2, '#ffe082')
   }
 }
 
 function drawConcertStage(ctx, flicker) {
-  // Fondo de tocada cálida
   pixel(ctx, 0, 0, 320, 86, '#161c2e')
   pixel(ctx, 0, 56, 320, 30, '#23243b')
 
-  // Truss y luces parpadeantes
   pixel(ctx, 22, 14, 276, 3, '#475569')
   for (let i = 0; i < 7; i++) {
     const lx = 36 + i * 41
@@ -137,7 +256,6 @@ function drawConcertStage(ctx, flicker) {
     pixel(ctx, lx - 8, 24, 20, 2, `${c}22`)
   }
 
-  // Parlantes laterales a la altura del tablado
   for (const sx of [16, 282]) {
     pixel(ctx, sx, 54, 22, 34, '#1e2229')
     pixel(ctx, sx + 3, 58, 16, 26, '#2f3640')
@@ -145,45 +263,49 @@ function drawConcertStage(ctx, flicker) {
     pixel(ctx, sx + 11, 78, 6, 6, '#0f172a')
   }
 
-  // Tablado bajito (a la altura de las personas)
   pixel(ctx, 40, 78, 240, 14, '#3a2a2e')
   pixel(ctx, 38, 76, 244, 3, '#b83b36')
 
-  // Batería atrás en el tablado
-  pixel(ctx, 146, 66, 28, 12, '#7f1d1d')
-  pixel(ctx, 150, 61, 7, 6, '#cbd5e1')
-  pixel(ctx, 163, 61, 7, 6, '#cbd5e1')
-  pixel(ctx, 142, 59, 10, 2, '#f4c542')
-  pixel(ctx, 168, 59, 10, 2, '#f4c542')
+  pixel(ctx, 144, 66, 32, 12, '#7f1d1d')
+  pixel(ctx, 148, 61, 8, 6, '#cbd5e1')
+  pixel(ctx, 164, 61, 8, 6, '#cbd5e1')
+  pixel(ctx, 140, 59, 11, 2, '#f4c542')
+  pixel(ctx, 169, 59, 11, 2, '#f4c542')
 
-  // Banda tocando en el escenario
-  drawBandMember(ctx, 96, 77, {
+  drawBandMember(ctx, 76, 77, {
     shirt: '#3d5c52',
     pants: '#1e293b',
     hair: '#292524',
     instrument: 'guitar',
     bob: flicker,
   })
-  drawBandMember(ctx, 160, 75, {
+  drawBandMember(ctx, 158, 75, {
     shirt: '#b83b36',
     pants: '#171719',
     hair: '#451a03',
     instrument: 'drums',
     bob: !flicker,
   })
-  drawBandMember(ctx, 224, 77, {
+  drawBandMember(ctx, 212, 77, {
+    shirt: '#7c2d12',
+    pants: '#0f172a',
+    hair: '#1c1917',
+    instrument: 'bass',
+    bob: flicker,
+  })
+  drawBandMember(ctx, 254, 77, {
     shirt: '#334155',
     pants: '#0f172a',
     hair: '#5c4033',
     instrument: 'mic',
-    bob: flicker,
+    bob: !flicker,
   })
 
-  // Notas musicales
   const notes = [
-    [82, flicker ? 45 : 49, '#ffe082'],
-    [160, flicker ? 41 : 45, '#f2b5c4'],
-    [238, flicker ? 46 : 42, '#72efdd'],
+    [68, flicker ? 43 : 47, '#ffe082'],
+    [158, flicker ? 40 : 44, '#f2b5c4'],
+    [214, flicker ? 44 : 40, '#72efdd'],
+    [264, flicker ? 46 : 42, '#ffe082'],
   ]
   for (const [nx, ny, nc] of notes) {
     pixel(ctx, nx, ny, 2, 6, nc)
@@ -191,25 +313,33 @@ function drawConcertStage(ctx, flicker) {
     pixel(ctx, nx - 1, ny + 4, 3, 2, nc)
   }
 
-  // Piso de la tocada y público
   pixel(ctx, 0, 92, 320, 88, '#4a4645')
   pixel(ctx, 0, 92, 320, 3, '#6b6563')
 
-  const crowd = [
-    [24, 114, '#7c2d12', '#292524', flicker],
-    [52, 118, '#1e3a8a', '#451a03', !flicker],
-    [84, 112, '#065f46', '#1c1917', flicker],
-    [118, 116, '#9d174d', '#3f2e21', !flicker],
-    [206, 115, '#92400e', '#171719', flicker],
-    [240, 119, '#3730a3', '#4a3024', !flicker],
-    [274, 113, '#6b21a8', '#292524', flicker],
-    [298, 117, '#0f766e', '#3f2e21', !flicker],
+  const backCrowd = [
+    [16, 108, '#7c2d12', '#292524', false, '#b83b36'],
+    [68, 108, '#065f46', '#1c1917', !flicker, null],
+    [96, 109, '#9d174d', '#3f2e21', flicker, '#3d5c52'],
+    [226, 109, '#3730a3', '#4a3024', !flicker, '#b83b36'],
+    [254, 108, '#6b21a8', '#292524', flicker, null],
+    [306, 108, '#b91c1c', '#1c1917', flicker, null],
   ]
-  for (const [cx, cy, shirt, hair, armUp] of crowd) {
-    drawCrowdMember(ctx, cx, cy, shirt, hair, armUp)
+  for (const [cx, cy, shirt, hair, armUp, hatColor] of backCrowd) {
+    drawCrowdMember(ctx, cx, cy, shirt, hair, armUp, hatColor)
   }
 
-  // Franja inferior para caminar con Susan y Rafa
+  drawStaffBooth(ctx, flicker)
+
+  const sideCrowd = [
+    [18, 127, '#0f766e', '#292524', flicker, null],
+    [76, 128, '#9d174d', '#451a03', !flicker, '#b83b36'],
+    [244, 128, '#1e3a8a', '#1c1917', flicker, null],
+    [303, 127, '#92400e', '#3f2e21', !flicker, '#3d5c52'],
+  ]
+  for (const [cx, cy, shirt, hair, armUp, hatColor] of sideCrowd) {
+    drawCrowdMember(ctx, cx, cy, shirt, hair, armUp, hatColor)
+  }
+
   pixel(ctx, 0, 134, 320, 46, '#6b5e57')
   for (let x = 12; x < 320; x += 28) {
     pixel(ctx, x, 162 + (x % 10), 12, 2, '#475569')
@@ -320,17 +450,17 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
   const [paused, setPaused] = useState(false)
   const [continueReady, setContinueReady] = useState(false)
   const [itemPhrase, setItemPhrase] = useState('')
+  const [itemDialogue, setItemDialogue] = useState('')
   const [facing, setFacing] = useState('up')
   const [walkingFrame, setWalkingFrame] = useState(0)
   const [treeLit, setTreeLit] = useState(false)
   const [nearTree, setNearTree] = useState(false)
   const [finalComplete, setFinalComplete] = useState(false)
   const [tick, setTick] = useState(0)
-  const [chatIndex, setChatIndex] = useState(0)
-  const [showChat, setShowChat] = useState(false)
 
   const map = CHRISTMAS_TREE_QUEST_CONFIG.maps[mapIndex]
   const flicker = Math.floor(tick / 500) % 2 === 0
+  const stageRequired = mapIndex === 0 ? 4 : map.required
 
   function placeCouple(susanPos, rafaPos) {
     playerRef.current = susanPos
@@ -350,12 +480,12 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
     setPaused(false)
     setContinueReady(false)
     setItemPhrase('')
+    setItemDialogue('')
     setFacing('up')
     setWalkingFrame(0)
     setTreeLit(false)
     setNearTree(false)
     setFinalComplete(false)
-    setShowChat(false)
     setStatus('playing')
   }
 
@@ -368,7 +498,7 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
     setFacing(getFacing(dx, dy))
     const nextTarget = {
       x: Math.max(8, Math.min(90, target.x)),
-      y: Math.max(22, Math.min(86, target.y)),
+      y: Math.max(22, Math.min(92, target.y)),
     }
     targetRef.current = nextTarget
     setTargetPos(nextTarget)
@@ -403,18 +533,24 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
     drawMap(ctx, mapIndex, treeLit, flicker)
     if (mapIndex === 3) drawQuestTree(ctx, treeLit, flicker)
 
-    map.items.forEach((item) => {
-      if (collectedIds.includes(item.id) || mapIndex === 3) return
-      const px = (item.x / 100) * BOARD_WIDTH
-      const py = (item.y / 100) * BOARD_HEIGHT
-      pixel(ctx, px - 6, py - 6, 12, 12, '#fff2bd')
-      ctx.font = '13px monospace'
-      ctx.textAlign = 'center'
-      ctx.textBaseline = 'middle'
-      ctx.fillStyle = '#fff9f2'
-      ctx.fillText(map.itemIcon, px, py)
-      ctx.textBaseline = 'alphabetic'
-    })
+    if (mapIndex === 0) {
+      STAGE_CONTAINERS.forEach((container) => {
+        drawContainer(ctx, container, flicker, collectedIds.includes(container.id))
+      })
+    } else if (mapIndex < 3) {
+      map.items.forEach((item) => {
+        if (collectedIds.includes(item.id)) return
+        const px = (item.x / 100) * BOARD_WIDTH
+        const py = (item.y / 100) * BOARD_HEIGHT
+        pixel(ctx, px - 6, py - 6, 12, 12, '#fff2bd')
+        ctx.font = '13px monospace'
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'middle'
+        ctx.fillStyle = '#fff9f2'
+        ctx.fillText(map.itemIcon, px, py)
+        ctx.textBaseline = 'alphabetic'
+      })
+    }
 
     const duo = [
       { x: (player.x / 100) * BOARD_WIDTH, y: (player.y / 100) * BOARD_HEIGHT, isWaiting: false },
@@ -457,7 +593,7 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
       const currentRafa = rafaelRef.current
       let nextRafa = {
         x: Math.max(12, Math.min(96, currentRafa.x + deltaX)),
-        y: Math.max(22, Math.min(86, currentRafa.y + deltaY)),
+        y: Math.max(22, Math.min(92, currentRafa.y + deltaY)),
       }
 
       const coupleDx = nextRafa.x - next.x
@@ -466,7 +602,7 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
       if (coupleDistance > 7) {
         nextRafa = {
           x: Math.max(12, Math.min(96, nextRafa.x - (coupleDx / coupleDistance) * (coupleDistance - 7))),
-          y: Math.max(22, Math.min(86, nextRafa.y - (coupleDy / coupleDistance) * (coupleDistance - 7))),
+          y: Math.max(22, Math.min(92, nextRafa.y - (coupleDy / coupleDistance) * (coupleDistance - 7))),
         }
       }
 
@@ -478,14 +614,39 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
 
       if (mapIndex === 3) {
         setNearTree(Math.hypot(next.x - TREE_POS.x, next.y - TREE_POS.y) <= 13)
+      } else if (mapIndex === 0) {
+        const nextPx = (next.x / 100) * BOARD_WIDTH
+        const nextPy = (next.y / 100) * BOARD_HEIGHT
+        STAGE_CONTAINERS.forEach((container) => {
+          if (collectedRef.current.includes(container.id)) return
+          if (Math.hypot(nextPx - container.x, nextPy - container.y) <= 23) {
+            const nextCollected = [...collectedRef.current, container.id]
+            collectedRef.current = nextCollected
+            setCollectedIds(nextCollected)
+            setItemPhrase(container.phrase)
+            setItemDialogue(container.dialogue)
+            setPaused(true)
+            setContinueReady(false)
+            targetRef.current = null
+            setTargetPos(null)
+          }
+        })
       } else {
-        map.items.forEach((item) => {
+        map.items.forEach((item, idx) => {
           if (collectedRef.current.includes(item.id)) return
           if (Math.hypot(next.x - item.x, next.y - item.y) <= 6.5) {
             const nextCollected = [...collectedRef.current, item.id]
             collectedRef.current = nextCollected
             setCollectedIds(nextCollected)
             setItemPhrase(item.phrase || map.phrase)
+            const isLast = nextCollected.length >= map.required
+            setItemDialogue(
+              isLast
+                ? 'Rafa: “¡Listo, ya tenemos todo de este mapa <3!” · Susan: “¡Sigamos!”'
+                : idx === 0
+                  ? 'Susan: “¡Qué bonito adorno!” · Rafa: “Vamos por el siguiente.”'
+                  : 'Rafa: “Ya casi completamos la tanda.” · Susan: “¡Un poco más!”'
+            )
             setPaused(true)
             setContinueReady(false)
             targetRef.current = null
@@ -543,8 +704,9 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
     if (!continueReady) return
     setPaused(false)
     setItemPhrase('')
+    setItemDialogue('')
 
-    if (collectedRef.current.length >= map.required && mapIndex < CHRISTMAS_TREE_QUEST_CONFIG.maps.length - 1) {
+    if (collectedRef.current.length >= stageRequired && mapIndex < CHRISTMAS_TREE_QUEST_CONFIG.maps.length - 1) {
       collectedRef.current = []
       setCollectedIds([])
       setMapIndex((index) => index + 1)
@@ -564,7 +726,7 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
   }
 
   const inventory = {
-    lights: mapIndex > 0 ? 3 : collectedIds.length,
+    lights: mapIndex > 0 ? 4 : collectedIds.length,
     ornaments: mapIndex > 1 ? 3 : mapIndex === 1 ? collectedIds.length : 0,
     star: mapIndex > 2 ? 1 : 0,
   }
@@ -585,7 +747,7 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
           <h3 className="truncate text-sm font-black text-[#241c17] sm:text-base">Camino al Árbol 🎄</h3>
         </div>
         <div className="flex shrink-0 items-center gap-1 text-[10px] font-black text-[#352920]">
-          <span className="rounded-full border border-[#cfc4b4] bg-[#f4f1ea] px-2 py-1">💡 {inventory.lights}/3</span>
+          <span className="rounded-full border border-[#cfc4b4] bg-[#f4f1ea] px-2 py-1">💡 {inventory.lights}/4</span>
           <span className="rounded-full border border-[#cfc4b4] bg-[#f4f1ea] px-2 py-1">🎄 {inventory.ornaments}/3</span>
           <span className="rounded-full border border-[#cfc4b4] bg-[#f4f1ea] px-2 py-1">⭐ {inventory.star}/1</span>
         </div>
@@ -596,7 +758,7 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
           <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#5d4e42]">
             <span>Mapa {mapIndex + 1}/4 · {mapIndex === 0 ? 'Tocada · Luces' : map.name}</span>
             {mapIndex < 3 ? (
-              <span>{collectedIds.length}/{map.required}</span>
+              <span>{collectedIds.length}/{stageRequired}</span>
             ) : (
               <span>{nearTree ? 'Árbol listo' : 'Acércate al árbol'}</span>
             )}
@@ -606,7 +768,7 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
               className="h-full rounded-full bg-[#b83b36] transition-[width] duration-300"
               style={{
                 width: `${
-                  ((mapIndex + (mapIndex < 3 ? collectedIds.length / map.required : nearTree ? 1 : 0)) / 4) * 100
+                  ((mapIndex + (mapIndex < 3 ? collectedIds.length / stageRequired : nearTree ? 1 : 0)) / 4) * 100
                 }%`,
               }}
             />
@@ -631,7 +793,7 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
       {status === 'idle' && (
         <div className="space-y-3">
           <p className="text-xs leading-relaxed text-[#5d4e42]">
-            Empiezan en una tocada navideña para rescatar las luces del escenario, luego juntan esferas y la estrella para encender el árbol.
+            Empiezan en una tocada navideña para revisar la isla del staff, 3 contenedores y la guirnalda del carrito de comida, luego juntan esferas y la estrella para encender el árbol.
           </p>
           <button
             type="button"
@@ -650,7 +812,8 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
             <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#b83b36]">
               Rafa & Susan · Objeto encontrado
             </p>
-            <p className="mt-1 text-xs text-[#352920]">{itemPhrase}</p>
+            <p className="mt-1 text-xs font-semibold text-[#241c17]">{itemDialogue}</p>
+            <p className="mt-1 text-[11px] text-[#5d4e42]">{itemPhrase}</p>
           </div>
           <button
             type="button"
@@ -683,32 +846,13 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
 
       {status === 'playing' && !paused && !finalComplete && (
         <>
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-xs text-[#5d4e42]">
-              {mapIndex === 0
-                ? 'Caminen por la tocada y recojan las luces del escenario.'
-                : mapIndex < 3
-                  ? `Caminen juntos para recoger ${map.itemName}.`
-                  : 'Lleguen juntos frente al árbol.'}
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setShowChat(true)
-                setChatIndex((i) => (i + 1) % COUPLE_CHAT_LINES.length)
-              }}
-              className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-[#cfc4b4] bg-[#f4f1ea] px-2.5 py-1.5 text-[11px] font-bold text-[#352920]"
-            >
-              <MessageCircle className="h-3.5 w-3.5 text-[#b83b36]" />
-              Hablar
-            </button>
-          </div>
-
-          {showChat && (
-            <p className="rounded-xl border border-[#e3dcd0] bg-[#f8f5ef] px-3 py-2 text-xs italic text-[#352920]">
-              {COUPLE_CHAT_LINES[chatIndex]}
-            </p>
-          )}
+          <p className="text-xs text-[#5d4e42]">
+            {mapIndex === 0
+              ? 'Revisen los contenedores y la luz del carrito de comida.'
+              : mapIndex < 3
+                ? `Caminen juntos para recoger ${map.itemName}.`
+                : 'Lleguen juntos frente al árbol.'}
+          </p>
 
           <div className="grid grid-cols-3 grid-rows-2 place-items-center gap-1.5" aria-label="Controles de movimiento">
             <span />
