@@ -614,7 +614,7 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
         const nextPy = (next.y / 100) * BOARD_HEIGHT
         STAGE_CONTAINERS.forEach((container) => {
           if (dialogueActiveRef.current || collectedRef.current.includes(container.id)) return
-          if (Math.hypot(nextPx - container.x, nextPy - container.y) <= 23) {
+          if (Math.hypot(nextPx - container.x, nextPy - container.y) <= 5) {
             const nextCollected = [...collectedRef.current, container.id]
             const pickupOrderValue = nextCollected.length
             const queue = getPickupDialogue(0, pickupOrderValue, 4)
@@ -635,7 +635,7 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
         if (dialogueActiveRef.current) return
         map.items.forEach((item) => {
           if (dialogueActiveRef.current || collectedRef.current.includes(item.id)) return
-          if (Math.hypot(next.x - item.x, next.y - item.y) <= 6.5) {
+          if (Math.hypot(next.x - item.x, next.y - item.y) <= 3.5) {
             const nextCollected = [...collectedRef.current, item.id]
             const pickupOrderValue = nextCollected.length
             const queue = getPickupDialogue(mapIndex, pickupOrderValue, map.required)
