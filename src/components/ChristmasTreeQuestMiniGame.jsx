@@ -15,11 +15,11 @@ const BOARD_WIDTH = 320
 const BOARD_HEIGHT = 180
 const MOVE_STEP = 6
 const START_SUSAN = { x: 46, y: 86 }
-const START_RAFA = { x: 56, y: 86 }
+const START_RAFA = { x: 53, y: 86 }
 const TREE_POS = { x: 50, y: 46 }
 
 const COUPLE_CHAT_LINES = [
-  'Rafa: “¿Lista para encender el árbol más bonito de la ciudad?”',
+  'Rafa: “¡Ese riff navideño sí que prende las luces!”',
   'Susan: “Contigo hasta el final de los mapas ♡”',
   'Rafa: “Cada adorno que juntamos vale por este diciembre.”',
 ]
@@ -74,37 +74,153 @@ function drawCharacter(ctx, x, y, facing, frame, isWaiting) {
   ctx.fillText(isWaiting ? 'RAFA' : 'SUSAN', px, py - 22 - bob)
 }
 
+function drawBandMember(ctx, x, y, opts) {
+  const px = Math.round(x)
+  const py = Math.round(y)
+  const bob = opts.bob ? 1 : 0
+
+  pixel(ctx, px - 6, py + 1, 12, 2, '#00000055')
+  // Piernas
+  pixel(ctx, px - 4, py - 5, 3, 6, opts.pants)
+  pixel(ctx, px + 1, py - 5, 3, 6, opts.pants)
+  // Torso
+  pixel(ctx, px - 5, py - 13 - bob, 10, 8, opts.shirt)
+  // Cabeza y cabello
+  pixel(ctx, px - 4, py - 20 - bob, 8, 7, '#f0c49d')
+  pixel(ctx, px - 5, py - 21 - bob, 10, 3, opts.hair)
+  // Ojos
+  pixel(ctx, px - 2, py - 17 - bob, 1, 2, '#241c17')
+  pixel(ctx, px + 2, py - 17 - bob, 1, 2, '#241c17')
+
+  // Instrumento opcional
+  if (opts.instrument === 'guitar') {
+    pixel(ctx, px - 7, py - 11 - bob, 14, 5, '#d97706')
+    pixel(ctx, px + 5, py - 13 - bob, 5, 2, '#cbd5e1')
+  } else if (opts.instrument === 'bass') {
+    pixel(ctx, px - 7, py - 11 - bob, 14, 5, '#991b1b')
+    pixel(ctx, px - 9, py - 13 - bob, 4, 2, '#94a3b8')
+  } else if (opts.instrument === 'mic') {
+    pixel(ctx, px + 6, py - 18, 2, 18, '#94a3b8')
+    pixel(ctx, px + 5, py - 19, 4, 3, '#334155')
+  }
+}
+
+function drawCrowdMember(ctx, x, y, shirt, hair, armUp) {
+  const px = Math.round(x)
+  const py = Math.round(y)
+  const bob = armUp ? 1 : 0
+
+  pixel(ctx, px - 5, py + 1, 10, 2, '#00000044')
+  pixel(ctx, px - 4, py - 11 - bob, 8, 11, shirt)
+  pixel(ctx, px - 4, py - 18 - bob, 8, 7, '#e8b994')
+  pixel(ctx, px - 5, py - 19 - bob, 10, 3, hair)
+  if (armUp) {
+    pixel(ctx, px - 6, py - 16 - bob, 2, 6, '#e8b994')
+    pixel(ctx, px + 4, py - 15 - bob, 2, 5, '#e8b994')
+  }
+}
+
+function drawConcertStage(ctx, flicker) {
+  // Fondo de tocada cálida
+  pixel(ctx, 0, 0, 320, 86, '#161c2e')
+  pixel(ctx, 0, 56, 320, 30, '#23243b')
+
+  // Truss y luces parpadeantes
+  pixel(ctx, 22, 14, 276, 3, '#475569')
+  for (let i = 0; i < 7; i++) {
+    const lx = 36 + i * 41
+    const c = flicker
+      ? (i % 2 === 0 ? '#ffe082' : '#f2b5c4')
+      : (i % 2 === 0 ? '#ff595e' : '#72efdd')
+    pixel(ctx, lx - 2, 17, 4, 4, '#1e293b')
+    pixel(ctx, lx - 2, 21, 4, 3, c)
+    pixel(ctx, lx - 8, 24, 20, 2, `${c}22`)
+  }
+
+  // Parlantes laterales a la altura del tablado
+  for (const sx of [16, 282]) {
+    pixel(ctx, sx, 54, 22, 34, '#1e2229')
+    pixel(ctx, sx + 3, 58, 16, 26, '#2f3640')
+    pixel(ctx, sx + 11, 66, 5, 5, '#0f172a')
+    pixel(ctx, sx + 11, 78, 6, 6, '#0f172a')
+  }
+
+  // Tablado bajito (a la altura de las personas)
+  pixel(ctx, 40, 78, 240, 14, '#3a2a2e')
+  pixel(ctx, 38, 76, 244, 3, '#b83b36')
+
+  // Batería atrás en el tablado
+  pixel(ctx, 146, 66, 28, 12, '#7f1d1d')
+  pixel(ctx, 150, 61, 7, 6, '#cbd5e1')
+  pixel(ctx, 163, 61, 7, 6, '#cbd5e1')
+  pixel(ctx, 142, 59, 10, 2, '#f4c542')
+  pixel(ctx, 168, 59, 10, 2, '#f4c542')
+
+  // Banda tocando en el escenario
+  drawBandMember(ctx, 96, 77, {
+    shirt: '#3d5c52',
+    pants: '#1e293b',
+    hair: '#292524',
+    instrument: 'guitar',
+    bob: flicker,
+  })
+  drawBandMember(ctx, 160, 75, {
+    shirt: '#b83b36',
+    pants: '#171719',
+    hair: '#451a03',
+    instrument: 'drums',
+    bob: !flicker,
+  })
+  drawBandMember(ctx, 224, 77, {
+    shirt: '#334155',
+    pants: '#0f172a',
+    hair: '#5c4033',
+    instrument: 'mic',
+    bob: flicker,
+  })
+
+  // Notas musicales
+  const notes = [
+    [82, flicker ? 45 : 49, '#ffe082'],
+    [160, flicker ? 41 : 45, '#f2b5c4'],
+    [238, flicker ? 46 : 42, '#72efdd'],
+  ]
+  for (const [nx, ny, nc] of notes) {
+    pixel(ctx, nx, ny, 2, 6, nc)
+    pixel(ctx, nx + 2, ny, 3, 2, nc)
+    pixel(ctx, nx - 1, ny + 4, 3, 2, nc)
+  }
+
+  // Piso de la tocada y público
+  pixel(ctx, 0, 92, 320, 88, '#4a4645')
+  pixel(ctx, 0, 92, 320, 3, '#6b6563')
+
+  const crowd = [
+    [24, 114, '#7c2d12', '#292524', flicker],
+    [52, 118, '#1e3a8a', '#451a03', !flicker],
+    [84, 112, '#065f46', '#1c1917', flicker],
+    [118, 116, '#9d174d', '#3f2e21', !flicker],
+    [206, 115, '#92400e', '#171719', flicker],
+    [240, 119, '#3730a3', '#4a3024', !flicker],
+    [274, 113, '#6b21a8', '#292524', flicker],
+    [298, 117, '#0f766e', '#3f2e21', !flicker],
+  ]
+  for (const [cx, cy, shirt, hair, armUp] of crowd) {
+    drawCrowdMember(ctx, cx, cy, shirt, hair, armUp)
+  }
+
+  // Franja inferior para caminar con Susan y Rafa
+  pixel(ctx, 0, 134, 320, 46, '#6b5e57')
+  for (let x = 12; x < 320; x += 28) {
+    pixel(ctx, x, 162 + (x % 10), 12, 2, '#475569')
+  }
+}
+
 function drawMap(ctx, mapIndex, treeLit, flicker) {
   ctx.imageSmoothingEnabled = false
 
   if (mapIndex === 0) {
-    pixel(ctx, 0, 0, 320, 62, '#1b2838')
-    pixel(ctx, 0, 44, 320, 18, '#26384d')
-    for (const [sx, sy] of [[24, 14], [78, 22], [140, 11], [205, 19], [285, 13]]) {
-      pixel(ctx, sx, sy, flicker ? 2 : 1, flicker ? 2 : 1, '#fff3b0')
-    }
-    pixel(ctx, 0, 62, 320, 118, '#4e7357')
-    pixel(ctx, 0, 118, 320, 62, '#b9a37e')
-    pixel(ctx, 0, 118, 320, 4, '#d8c5a3')
-
-    pixel(ctx, 18, 36, 76, 44, '#d9cfc1')
-    pixel(ctx, 12, 26, 88, 12, '#9e3b33')
-    pixel(ctx, 20, 22, 76, 6, '#b84a3f')
-    pixel(ctx, 30, 50, 16, 16, flicker ? '#ffe082' : '#f4c542')
-    pixel(ctx, 56, 50, 16, 16, '#f4c542')
-    pixel(ctx, 44, 62, 10, 18, '#6e4b3a')
-
-    for (const tx of [235, 282]) {
-      pixel(ctx, tx - 3, 66, 6, 16, '#5c402c')
-      pixel(ctx, tx - 18, 52, 36, 16, '#2f5e44')
-      pixel(ctx, tx - 13, 38, 26, 16, '#3b7353')
-      pixel(ctx, tx - 7, 26, 14, 14, '#4b8763')
-    }
-
-    for (let x = 96; x <= 224; x += 16) {
-      const y = 34 + ((x / 16) % 2) * 3
-      pixel(ctx, x, y, 3, 3, (x + (flicker ? 1 : 0)) % 32 === 0 ? '#f2b5c4' : '#ffe082')
-    }
+    drawConcertStage(ctx, flicker)
   } else if (mapIndex === 1) {
     pixel(ctx, 0, 0, 320, 58, '#1e2b3c')
     pixel(ctx, 0, 58, 320, 122, '#3d5c52')
@@ -134,7 +250,9 @@ function drawMap(ctx, mapIndex, treeLit, flicker) {
     pixel(ctx, 0, 92, 320, 88, '#5c7868')
     pixel(ctx, 0, 128, 320, 52, '#9e9786')
     pixel(ctx, 0, 92, 320, 4, '#cfd6d2')
-    for (let x = 6; x < 320; x += 22) pixel(ctx, x, 86, 4, 12, '#8d9994')
+    for (let x = 6, i = 0; x < 320; x += 22, i++) {
+      pixel(ctx, x, 86, 4, 12, i % 2 === 0 ? '#8d9994' : '#6b7280')
+    }
   } else {
     pixel(ctx, 0, 0, 320, 118, '#162436')
     pixel(ctx, 0, 118, 320, 62, '#486b58')
@@ -337,9 +455,19 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
       const next = { x: current.x + deltaX, y: current.y + deltaY }
 
       const currentRafa = rafaelRef.current
-      const nextRafa = {
+      let nextRafa = {
         x: Math.max(12, Math.min(96, currentRafa.x + deltaX)),
         y: Math.max(22, Math.min(86, currentRafa.y + deltaY)),
+      }
+
+      const coupleDx = nextRafa.x - next.x
+      const coupleDy = nextRafa.y - next.y
+      const coupleDistance = Math.hypot(coupleDx, coupleDy)
+      if (coupleDistance > 7) {
+        nextRafa = {
+          x: Math.max(12, Math.min(96, nextRafa.x - (coupleDx / coupleDistance) * (coupleDistance - 7))),
+          y: Math.max(22, Math.min(86, nextRafa.y - (coupleDy / coupleDistance) * (coupleDistance - 7))),
+        }
       }
 
       playerRef.current = next
@@ -466,7 +594,7 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
       {status === 'playing' && (
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#5d4e42]">
-            <span>Mapa {mapIndex + 1}/4 · {map.name}</span>
+            <span>Mapa {mapIndex + 1}/4 · {mapIndex === 0 ? 'Tocada · Luces' : map.name}</span>
             {mapIndex < 3 ? (
               <span>{collectedIds.length}/{map.required}</span>
             ) : (
@@ -503,7 +631,7 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
       {status === 'idle' && (
         <div className="space-y-3">
           <p className="text-xs leading-relaxed text-[#5d4e42]">
-            Susan y Rafa recorren 4 mapas juntos para reunir las luces, esferas y estrella, y encender el árbol.
+            Empiezan en una tocada navideña para rescatar las luces del escenario, luego juntan esferas y la estrella para encender el árbol.
           </p>
           <button
             type="button"
@@ -557,7 +685,11 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
         <>
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs text-[#5d4e42]">
-              {mapIndex < 3 ? `Caminen juntos para recoger ${map.itemName}.` : 'Lleguen juntos frente al árbol.'}
+              {mapIndex === 0
+                ? 'Caminen por la tocada y recojan las luces del escenario.'
+                : mapIndex < 3
+                  ? `Caminen juntos para recoger ${map.itemName}.`
+                  : 'Lleguen juntos frente al árbol.'}
             </p>
             <button
               type="button"
