@@ -23,32 +23,28 @@ const STAGE_CONTAINERS = [
     kind: 'box',
     x: 122,
     y: 128,
-    phrase: '¡Rescataron una serie de luces de la caja junto al staff!',
-    dialogue: 'Rafa: “¡Primera luz rescatada!” · Susan: “Mira cómo brilla con el ritmo.”',
+    dialogue: 'Rafa: “¡Wii primera luz rescatada!” · Susan: “Mira cómo brilla :D”',
   },
   {
     id: 'speaker-rack',
     kind: 'rack',
     x: 44,
     y: 96,
-    phrase: '¡Encontraron luces guardadas en el rack del parlante!',
-    dialogue: 'Susan: “Estaban bien escondidas detrás del sonido.” · Rafa: “¡Gran hallazgo!”',
+    dialogue: 'Susan: “Estaban bien escondidas las luces.” · Rafa: “Sip demasiado mi amor ><”',
   },
   {
     id: 'xmas-chest',
     kind: 'chest',
     x: 274,
     y: 96,
-    phrase: '¡Abrieron el baúl navideño y sacaron luces cálidas!',
-    dialogue: 'Rafa: “Un baúl navideño en plena tocada.” · Susan: “Ya falta poquito.”',
+    dialogue: 'Rafa: “Estaba en el baúl quien lo diria.” · Susan: “Sip ya falta poquito.”',
   },
   {
     id: 'food-cart-light',
     kind: 'cart',
     x: 268,
     y: 154,
-    phrase: '¡Desengancharon la guirnalda de luces del carrito de comida!',
-    dialogue: 'Rafa: “¡Tenemos todas las luces <3!” · Susan: “Vamos por lo demás.”',
+    dialogue: 'Rafa: “¡Al fin tenemos todas las luces <3!” · Susan: “Si mi amor vamos por lo demás para el arbol.”',
   },
 ]
 
@@ -341,7 +337,7 @@ function drawConcertStage(ctx, flicker) {
   }
 
   pixel(ctx, 0, 134, 320, 46, '#6b5e57')
-  for (let x = 12; x < 320; x += 28) {
+  for (let x = 12, i = 0; x < 320; x += 28, i++) {
     pixel(ctx, x, 162 + (x % 10), 12, 2, '#475569')
   }
 }
@@ -440,6 +436,7 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
   const targetRef = useRef(null)
   const collectedRef = useRef([])
   const completedRef = useRef(false)
+  const dialogueActiveRef = useRef(false)
 
   const [status, setStatus] = useState('idle')
   const [mapIndex, setMapIndex] = useState(0)
@@ -451,6 +448,9 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
   const [continueReady, setContinueReady] = useState(false)
   const [itemPhrase, setItemPhrase] = useState('')
   const [itemDialogue, setItemDialogue] = useState('')
+  const [dialogueQueue, setDialogueQueue] = useState([])
+  const [dialogueIndex, setDialogueIndex] = useState(0)
+  const [pickupOrder, setPickupOrder] = useState(0)
   const [facing, setFacing] = useState('up')
   const [walkingFrame, setWalkingFrame] = useState(0)
   const [treeLit, setTreeLit] = useState(false)
@@ -473,6 +473,7 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
     targetRef.current = null
     collectedRef.current = []
     completedRef.current = false
+    dialogueActiveRef.current = false
     placeCouple(START_SUSAN, START_RAFA)
     setTargetPos(null)
     setMapIndex(0)
@@ -480,7 +481,9 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
     setPaused(false)
     setContinueReady(false)
     setItemPhrase('')
-    setItemDialogue('')
+    setDialogueQueue([])
+    setDialogueIndex(0)
+    setPickupOrder(0)
     setFacing('up')
     setWalkingFrame(0)
     setTreeLit(false)
@@ -490,7 +493,7 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
   }
 
   function moveTo(target) {
-    if (status !== 'playing' || paused || finalComplete) return
+    if (status !== 'playing' || paused || dialogueActiveRef.current || finalComplete) return
     const current = playerRef.current
     const dx = target.x - current.x
     const dy = target.y - current.y
@@ -509,7 +512,7 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
   }
 
   function handlePointerDown(event) {
-    if (status !== 'playing' || paused || finalComplete) return
+    if (status !== 'playing' || paused || dialogueActiveRef.current || finalComplete) return
     event.preventDefault()
     const rect = event.currentTarget.getBoundingClientRect()
     moveTo({
@@ -569,6 +572,7 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
     let lastTime = 0
 
     function walk(time) {
+      if (dialogueActiveRef.current) return
       const target = targetRef.current
       if (!target) return
       const current = playerRef.current
@@ -615,16 +619,22 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
       if (mapIndex === 3) {
         setNearTree(Math.hypot(next.x - TREE_POS.x, next.y - TREE_POS.y) <= 13)
       } else if (mapIndex === 0) {
+        if (dialogueActiveRef.current) return
         const nextPx = (next.x / 100) * BOARD_WIDTH
         const nextPy = (next.y / 100) * BOARD_HEIGHT
         STAGE_CONTAINERS.forEach((container) => {
-          if (collectedRef.current.includes(container.id)) return
+          if (dialogueActiveRef.current || collectedRef.current.includes(container.id)) return
           if (Math.hypot(nextPx - container.x, nextPy - container.y) <= 23) {
             const nextCollected = [...collectedRef.current, container.id]
+            const pickupOrderValue = nextCollected.length
+            const queue = getPickupDialogue(0, pickupOrderValue, 4)
             collectedRef.current = nextCollected
+            dialogueActiveRef.current = true
             setCollectedIds(nextCollected)
             setItemPhrase(container.phrase)
-            setItemDialogue(container.dialogue)
+            setPickupOrder(pickupOrderValue)
+            setDialogueQueue(queue)
+            setDialogueIndex(0)
             setPaused(true)
             setContinueReady(false)
             targetRef.current = null
@@ -632,21 +642,20 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
           }
         })
       } else {
-        map.items.forEach((item, idx) => {
-          if (collectedRef.current.includes(item.id)) return
+        if (dialogueActiveRef.current) return
+        map.items.forEach((item) => {
+          if (dialogueActiveRef.current || collectedRef.current.includes(item.id)) return
           if (Math.hypot(next.x - item.x, next.y - item.y) <= 6.5) {
             const nextCollected = [...collectedRef.current, item.id]
+            const pickupOrderValue = nextCollected.length
+            const queue = getPickupDialogue(mapIndex, pickupOrderValue, map.required)
             collectedRef.current = nextCollected
+            dialogueActiveRef.current = true
             setCollectedIds(nextCollected)
             setItemPhrase(item.phrase || map.phrase)
-            const isLast = nextCollected.length >= map.required
-            setItemDialogue(
-              isLast
-                ? 'Rafa: “¡Listo, ya tenemos todo de este mapa <3!” · Susan: “¡Sigamos!”'
-                : idx === 0
-                  ? 'Susan: “¡Qué bonito adorno!” · Rafa: “Vamos por el siguiente.”'
-                  : 'Rafa: “Ya casi completamos la tanda.” · Susan: “¡Un poco más!”'
-            )
+            setPickupOrder(pickupOrderValue)
+            setDialogueQueue(queue)
+            setDialogueIndex(0)
             setPaused(true)
             setContinueReady(false)
             targetRef.current = null
@@ -696,7 +705,7 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
       return undefined
     }
     setContinueReady(false)
-    const timer = window.setTimeout(() => setContinueReady(true), 1500)
+    const timer = window.setTimeout(() => setContinueReady(true), 500)
     return () => window.clearTimeout(timer)
   }, [paused])
 
@@ -707,6 +716,40 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
     setItemDialogue('')
 
     if (collectedRef.current.length >= stageRequired && mapIndex < CHRISTMAS_TREE_QUEST_CONFIG.maps.length - 1) {
+      collectedRef.current = []
+      setCollectedIds([])
+      setMapIndex((index) => index + 1)
+      placeCouple(START_SUSAN, START_RAFA)
+      setFacing('up')
+    }
+  }
+
+  function handleDialogueAction() {
+    if (!continueReady) return
+
+    if (dialogueIndex < dialogueQueue.length - 1) {
+      setDialogueIndex((index) => index + 1)
+      return
+    }
+
+    if (pickupOrder < stageRequired) {
+      dialogueActiveRef.current = false
+      setPaused(false)
+      setItemPhrase('')
+      setDialogueQueue([])
+      setDialogueIndex(0)
+      setPickupOrder(0)
+      return
+    }
+
+    dialogueActiveRef.current = false
+    setPaused(false)
+    setItemPhrase('')
+    setDialogueQueue([])
+    setDialogueIndex(0)
+    setPickupOrder(0)
+
+    if (mapIndex < CHRISTMAS_TREE_QUEST_CONFIG.maps.length - 1) {
       collectedRef.current = []
       setCollectedIds([])
       setMapIndex((index) => index + 1)
@@ -735,6 +778,16 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
     event.preventDefault()
     moveBy(dx, dy)
   }
+
+  const currentDialogue = dialogueQueue[dialogueIndex]
+  const isLastDialogueTurn = dialogueIndex >= dialogueQueue.length - 1
+  const dialogueActionLabel = !continueReady
+    ? 'Cargando...'
+    : !isLastDialogueTurn
+      ? 'Siguiente'
+      : pickupOrder < stageRequired
+        ? 'Seguir buscando'
+        : 'Ir a buscar lo demás'
 
   return (
     <div
@@ -808,20 +861,28 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
 
       {status === 'playing' && paused && (
         <div className="space-y-2">
-          <div className="rounded-xl border border-[#e49cb0] bg-[#f2b5c4]/30 px-3 py-3">
-            <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#b83b36]">
-              Rafa & Susan · Objeto encontrado
-            </p>
-            <p className="mt-1 text-xs font-semibold text-[#241c17]">{itemDialogue}</p>
-            <p className="mt-1 text-[11px] text-[#5d4e42]">{itemPhrase}</p>
-          </div>
+          {currentDialogue && (
+            <div className="rounded-xl border border-[#e49cb0] bg-[#f2b5c4]/30 px-3 py-3">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#b83b36]">
+                  {currentDialogue.speaker}
+                </p>
+                <span className="text-[10px] font-bold text-[#6d5d50]">
+                  {dialogueIndex + 1}/{dialogueQueue.length}
+                </span>
+              </div>
+              <p className="mt-1 text-sm font-semibold leading-relaxed text-[#241c17]">
+                “{currentDialogue.text}”
+              </p>
+            </div>
+          )}
           <button
             type="button"
-            onClick={handleContinue}
+            onClick={handleDialogueAction}
             disabled={!continueReady}
             className="w-full cursor-pointer rounded-xl bg-[#b83b36] px-4 py-2.5 text-sm font-bold text-white disabled:cursor-wait disabled:opacity-60"
           >
-            {continueReady ? 'Continuar' : 'Cargando...'}
+            {dialogueActionLabel}
           </button>
         </div>
       )}
@@ -917,4 +978,62 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
       `}</style>
     </div>
   )
+}
+
+function getPickupDialogue(mapIndex, pickupOrder, totalRequired) {
+  if (mapIndex === 0) {
+    if (pickupOrder === 1) {
+      return [
+        { speaker: 'Rafa', text: 'Wiiiiii! Esta fue nuestra primera luz.' },
+        { speaker: 'Susan', text: 'Brilla un montón. Vamos buscar las demás.' },
+      ]
+    }
+    if (pickupOrder === 2) {
+      return [
+        { speaker: 'Susan', text: 'Ya tenemos la segunda luz miau.' },
+        { speaker: 'Rafa', text: 'Siu. Solo falta buscar en los lugares que quedan.' },
+      ]
+    }
+    if (pickupOrder === 3) {
+      return [
+        { speaker: 'Rafa', text: 'Tres luces encontradas. Ya casi tenemos todas.' },
+        { speaker: 'Susan', text: 'Todavía falta una, ¡sigamos con la búsqueda mi amorcito!' },
+      ]
+    }
+    return [
+      { speaker: 'Rafa', text: '¡Al fin tenemos todas las luces mi amooor <3!' },
+      { speaker: 'Susan', text: 'SIu bonito. Vamos por lo demás.' },
+    ]
+  }
+
+  if (mapIndex === 1) {
+    if (pickupOrder === 1) {
+      return [
+        { speaker: 'Susan', text: 'Encontramos la primera esfera.' },
+        { speaker: 'Rafa', text: 'Ya empezó a verse el árbol con más color.' },
+      ]
+    }
+    if (pickupOrder === totalRequired) {
+      return [
+        { speaker: 'Rafa', text: '¡Ya tenemos todas las esferas!' },
+        { speaker: 'Susan', text: 'Ahora nos falta encontrar la estrella.' },
+      ]
+    }
+    return [
+      { speaker: 'Rafa', text: 'Otra esfera segura.' },
+      { speaker: 'Susan', text: 'Vamos por la siguiente, estamos muy cerca.' },
+    ]
+  }
+
+  if (pickupOrder === totalRequired) {
+    return [
+      { speaker: 'Susan', text: '¡Encontramos la estrella!' },
+      { speaker: 'Rafa', text: 'Es la última pieza. Vamos a encender el árbol juntos.' },
+    ]
+  }
+
+  return [
+    { speaker: 'Rafa', text: 'Buen trabajo, mi amor.' },
+    { speaker: 'Susan', text: 'Sigamos buscando hasta terminar.' },
+  ]
 }
