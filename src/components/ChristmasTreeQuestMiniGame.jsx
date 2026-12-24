@@ -348,21 +348,7 @@ function drawMap(ctx, mapIndex, treeLit, flicker) {
   if (mapIndex === 0) {
     drawConcertStage(ctx, flicker)
   } else if (mapIndex === 1) {
-    pixel(ctx, 0, 0, 320, 58, '#1e2b3c')
-    pixel(ctx, 0, 58, 320, 122, '#3d5c52')
-    pixel(ctx, 0, 118, 320, 62, '#a89477')
-    pixel(ctx, 0, 118, 320, 4, '#cfc0a6')
-
-    pixel(ctx, 10, 28, 64, 90, '#6e473b')
-    pixel(ctx, 246, 28, 64, 90, '#5a3c35')
-    pixel(ctx, 22, 46, 40, 28, flicker ? '#fff1b5' : '#f4c542')
-    pixel(ctx, 258, 46, 40, 28, '#f4c542')
-
-    pixel(ctx, 84, 34, 152, 12, '#b83b36')
-    for (let x = 84; x < 236; x += 16) pixel(ctx, x, 34, 8, 12, '#f4f1ea')
-    pixel(ctx, 92, 46, 136, 36, '#273842')
-    pixel(ctx, 98, 52, 124, 24, '#e9d8a6')
-    pixel(ctx, 106, 76, 108, 6, '#8a5a3c')
+    drawParkMap(ctx, flicker)
   } else if (mapIndex === 2) {
     pixel(ctx, 0, 0, 320, 96, '#152238')
     pixel(ctx, 0, 56, 320, 40, '#223654')
@@ -541,17 +527,21 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
         drawContainer(ctx, container, flicker, collectedIds.includes(container.id))
       })
     } else if (mapIndex < 3) {
-      map.items.forEach((item) => {
+      map.items.forEach((item, index) => {
         if (collectedIds.includes(item.id)) return
         const px = (item.x / 100) * BOARD_WIDTH
         const py = (item.y / 100) * BOARD_HEIGHT
-        pixel(ctx, px - 6, py - 6, 12, 12, '#fff2bd')
-        ctx.font = '13px monospace'
-        ctx.textAlign = 'center'
-        ctx.textBaseline = 'middle'
-        ctx.fillStyle = '#fff9f2'
-        ctx.fillText(map.itemIcon, px, py)
-        ctx.textBaseline = 'alphabetic'
+        if (mapIndex === 1) {
+          drawOrnamentBall(ctx, px, py, index, flicker)
+        } else {
+          pixel(ctx, px - 6, py - 6, 12, 12, '#fff2bd')
+          ctx.font = '13px monospace'
+          ctx.textAlign = 'center'
+          ctx.textBaseline = 'middle'
+          ctx.fillStyle = '#fff9f2'
+          ctx.fillText(map.itemIcon, px, py)
+          ctx.textBaseline = 'alphabetic'
+        }
       })
     }
 
@@ -801,7 +791,7 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
         </div>
         <div className="flex shrink-0 items-center gap-1 text-[10px] font-black text-[#352920]">
           <span className="rounded-full border border-[#cfc4b4] bg-[#f4f1ea] px-2 py-1">💡 {inventory.lights}/4</span>
-          <span className="rounded-full border border-[#cfc4b4] bg-[#f4f1ea] px-2 py-1">🎄 {inventory.ornaments}/3</span>
+          <span className="rounded-full border border-[#cfc4b4] bg-[#f4f1ea] px-2 py-1">🔴 {inventory.ornaments}/3</span>
           <span className="rounded-full border border-[#cfc4b4] bg-[#f4f1ea] px-2 py-1">⭐ {inventory.star}/1</span>
         </div>
       </div>
@@ -1036,4 +1026,122 @@ function getPickupDialogue(mapIndex, pickupOrder, totalRequired) {
     { speaker: 'Rafa', text: 'Buen trabajo, mi amor.' },
     { speaker: 'Susan', text: 'Sigamos buscando hasta terminar.' },
   ]
+}
+
+function drawOrnamentBall(ctx, x, y, index, flicker) {
+  const px = Math.round(x)
+  const py = Math.round(y)
+  const palettes = [
+    { base: '#b83b36', dark: '#6f1d1d', light: '#f2b5c4' },
+    { base: '#d9a900', dark: '#8a6500', light: '#fff3b0' },
+    { base: '#72b7d8', dark: '#3c789a', light: '#d8f4ff' },
+  ]
+  const palette = palettes[index % palettes.length]
+
+  pixel(ctx, px - 8, py + 9, 16, 3, '#26342d55')
+  pixel(ctx, px - 3, py - 16, 6, 3, '#cbd5e1')
+  pixel(ctx, px - 2, py - 19, 4, 4, '#f4c542')
+  pixel(ctx, px - 5, py - 13, 10, 3, palette.dark)
+
+  pixel(ctx, px - 9, py - 9, 18, 14, palette.dark)
+  pixel(ctx, px - 11, py - 5, 22, 8, palette.base)
+  pixel(ctx, px - 7, py - 12, 14, 3, palette.base)
+  pixel(ctx, px - 7, py + 5, 14, 4, palette.base)
+  pixel(ctx, px - 4, py - 14, 8, 3, palette.base)
+
+  pixel(ctx, px - 6, py - 9, 4, 5, palette.light)
+  pixel(ctx, px - 4, py - 11, 3, 3, '#ffffff')
+  pixel(ctx, px - 8, py - 3, 3, 7, palette.base)
+  pixel(ctx, px + 5, py - 5, 3, 9, palette.dark)
+  pixel(ctx, px + 2, py + 6, 5, 2, palette.light)
+
+  if (flicker) {
+    pixel(ctx, px - 10, py - 14, 3, 3, '#ffffff')
+    pixel(ctx, px + 8, py + 1, 3, 3, '#fff3b0')
+  }
+}
+
+function drawParkTree(ctx, x, baseY, scale, flicker) {
+  const trunkW = 8 * scale
+  pixel(ctx, x - trunkW / 2, baseY - 28 * scale, trunkW, 28 * scale, '#5d4537')
+  pixel(ctx, x - trunkW / 2 - 3 * scale, baseY - 14 * scale, 7 * scale, 3 * scale, '#44382f')
+  pixel(ctx, x + 2 * scale, baseY - 20 * scale, 8 * scale, 3 * scale, '#44382f')
+
+  pixel(ctx, x - 22 * scale, baseY - 55 * scale, 44 * scale, 18 * scale, '#214f3a')
+  pixel(ctx, x - 17 * scale, baseY - 68 * scale, 34 * scale, 18 * scale, '#2c6848')
+  pixel(ctx, x - 10 * scale, baseY - 79 * scale, 20 * scale, 14 * scale, '#397b55')
+  pixel(ctx, x - 26 * scale, baseY - 43 * scale, 52 * scale, 12 * scale, '#285f43')
+
+  pixel(ctx, x - 16 * scale, baseY - 60 * scale, 5 * scale, 4 * scale, '#65a66f')
+  pixel(ctx, x + 8 * scale, baseY - 48 * scale, 5 * scale, 4 * scale, '#79b77c')
+  if (flicker) {
+    pixel(ctx, x - 5 * scale, baseY - 70 * scale, 3 * scale, 3 * scale, '#ffd166')
+    pixel(ctx, x + 15 * scale, baseY - 52 * scale, 3 * scale, 3 * scale, '#f2b5c4')
+  }
+}
+
+function drawParkMap(ctx, flicker) {
+  for (let y = 0; y < 180; y += 12) {
+    const color = y < 54 ? (y < 18 ? '#151d31' : y < 36 ? '#1d2941' : '#263752') : y < 100 ? '#315a48' : '#4b7758'
+    pixel(ctx, 0, y, 320, 12, color)
+  }
+
+  for (const [x, y] of [[18, 14], [44, 27], [71, 11], [97, 32], [124, 18], [202, 12], [233, 29], [278, 16], [305, 34]]) {
+    pixel(ctx, x, y, 2, 2, flicker ? '#fff3b0' : '#d9e6ef')
+  }
+
+  pixel(ctx, 0, 86, 320, 7, '#6f8a70')
+  pixel(ctx, 0, 93, 320, 87, '#3f6e50')
+
+  pixel(ctx, 0, 74, 320, 10, '#1e3f35')
+  pixel(ctx, 0, 81, 320, 4, '#355b46')
+  for (let x = 0; x < 320; x += 14) {
+    pixel(ctx, x, 68 + (x % 24), 8, 3, '#89a97a')
+  }
+
+  drawParkTree(ctx, 18, 91, 0.82, flicker)
+  drawParkTree(ctx, 58, 82, 0.62, flicker)
+  drawParkTree(ctx, 262, 88, 0.72, flicker)
+  drawParkTree(ctx, 302, 96, 0.92, flicker)
+  drawParkTree(ctx, 226, 72, 0.42, flicker)
+  drawParkTree(ctx, 92, 70, 0.38, flicker)
+
+  pixel(ctx, 112, 100, 96, 80, '#a89477')
+  pixel(ctx, 118, 100, 84, 80, '#bdab87')
+  pixel(ctx, 112, 100, 96, 4, '#e2d7b7')
+  pixel(ctx, 118, 104, 84, 4, '#d0bd91')
+  for (let y = 112; y < 176; y += 10) {
+    pixel(ctx, 118, y, 84, 2, '#9f8d70')
+  }
+
+  for (let x = 102; x < 218; x += 16) {
+    pixel(ctx, x, 166 + (x % 12), 8, 2, '#d8cba8')
+  }
+
+  const lanterns = [
+    { x: 82, y: 112 },
+    { x: 238, y: 112 },
+  ]
+  lanterns.forEach(({ x, y }) => {
+    if (flicker) pixel(ctx, x - 12, y - 12, 24, 24, '#f4c54222')
+    pixel(ctx, x - 2, y - 2, 4, 38, '#3f3a31')
+    pixel(ctx, x - 7, y - 8, 14, 4, '#5b5142')
+    pixel(ctx, x - 6, y - 4, 12, 10, flicker ? '#ffe082' : '#d8a94f')
+    pixel(ctx, x - 3, y - 1, 6, 5, '#fff3b0')
+  })
+
+  pixel(ctx, 42, 142, 52, 5, '#6b472e')
+  pixel(ctx, 46, 137, 44, 5, '#b78a54')
+  pixel(ctx, 48, 147, 5, 12, '#4f3929')
+  pixel(ctx, 87, 147, 5, 12, '#4f3929')
+  pixel(ctx, 48, 152, 39, 3, '#8a6344')
+
+  pixel(ctx, 72, 28, 176, 2, '#b78a54')
+  pixel(ctx, 72, 30, 176, 2, '#5d4537')
+  for (let x = 82; x < 248; x += 18) {
+    const bulb = flicker && x % 36 === 10 ? '#ff595e' : (x % 36 === 10 ? '#72efdd' : '#ffe082')
+    pixel(ctx, x, 32 + (x % 12 === 8 ? 3 : 0), 4, 4, bulb)
+  }
+  pixel(ctx, 72, 24, 5, 16, '#5d4537')
+  pixel(ctx, 243, 24, 5, 16, '#5d4537')
 }
