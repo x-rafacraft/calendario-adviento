@@ -15,7 +15,7 @@ const BOARD_HEIGHT = 180
 const MOVE_STEP = 6
 const START_SUSAN = { x: 46, y: 86 }
 const START_RAFA = { x: 53, y: 86 }
-const TREE_POS = { x: 50, y: 46 }
+const TREE_POS = { x: 50, y: 42 }
 
 const STAGE_CONTAINERS = [
   {
@@ -352,52 +352,143 @@ function drawMap(ctx, mapIndex, treeLit, flicker) {
   } else if (mapIndex === 2) {
     drawSunMiradorMap(ctx, flicker)
   } else {
-    pixel(ctx, 0, 0, 320, 118, '#162436')
-    pixel(ctx, 0, 118, 320, 62, '#486b58')
-    pixel(ctx, 0, 130, 320, 50, '#b8a37e')
-    if (treeLit) pixel(ctx, 96, 116, 128, 24, '#f4c54233')
-    for (const [lx, ly] of [[42, 74], [278, 74]]) {
-      pixel(ctx, lx - 2, ly, 4, 46, '#3e4846')
-      pixel(ctx, lx - 6, ly - 8, 12, 9, treeLit || flicker ? '#ffe082' : '#9aa5a0')
-    }
+    drawFinalTreeScene(ctx, flicker, treeLit)
+  }
+}
+
+function drawFinalTreeScene(ctx, flicker, treeLit) {
+  pixel(ctx, 0, 0, 320, 118, '#10172c')
+  pixel(ctx, 0, 118, 320, 62, '#263a38')
+
+  const stars = [
+    [18, 18], [46, 32], [74, 14], [112, 24], [144, 12], [176, 31],
+    [208, 16], [238, 27], [278, 13], [306, 36], [92, 48], [260, 50],
+  ]
+  stars.forEach(([x, y], index) => {
+    pixel(ctx, x, y, flicker && index % 3 === 0 ? 3 : 2, flicker && index % 3 === 0 ? 3 : 2, '#fff8dc')
+  })
+
+  for (let y = 72, i = 0; y < 118; y += 12, i++) {
+    pixel(ctx, 0, y, 320, 12, i % 2 === 0 ? '#173327' : '#1d4030')
+  }
+
+  const leftTrees = [
+    [18, 88, 0.75], [42, 78, 0.58], [68, 92, 0.68],
+  ]
+  const rightTrees = [
+    [302, 88, 0.75], [278, 78, 0.58], [252, 92, 0.68],
+  ]
+  for (const [x, y, scale] of [...leftTrees, ...rightTrees]) {
+    pixel(ctx, x - 2 * scale, y - 8 * scale, 4 * scale, 28 * scale, '#4a382d')
+    pixel(ctx, x - 18 * scale, y - 22 * scale, 36 * scale, 18 * scale, '#224c36')
+    pixel(ctx, x - 14 * scale, y - 36 * scale, 28 * scale, 18 * scale, '#2c6545')
+    pixel(ctx, x - 8 * scale, y - 46 * scale, 16 * scale, 14 * scale, '#397b55')
+  }
+
+  pixel(ctx, 116, 112, 88, 68, '#b8a37e')
+  pixel(ctx, 122, 112, 76, 68, '#d2c39f')
+  pixel(ctx, 128, 112, 64, 68, '#bdad87')
+  for (let y = 118; y < 178; y += 12) {
+    pixel(ctx, 116, y, 88, 2, '#9f9278')
+  }
+
+  pixel(ctx, 104, 130, 112, 12, '#e2d7b7')
+  pixel(ctx, 112, 142, 96, 4, '#cbd8d6')
+  if (treeLit) {
+    pixel(ctx, 96, 116, 128, 24, '#f4c54233')
+    pixel(ctx, 108, 138, 104, 28, '#fff3b022')
+  }
+
+  for (const lx of [42,278]) {
+    if (flicker) pixel(ctx, lx - 16, 92, 32, 34, '#f4c54222')
+    pixel(ctx, lx - 2, 106, 4, 42, '#4c4a43')
+    pixel(ctx, lx - 8, 102, 16, 5, '#685f50')
+    pixel(ctx, lx - 6, 107, 12, 11, flicker ? '#ffe082' : '#d9b86a')
+    pixel(ctx, lx - 3, 110, 6, 5, '#fff3b0')
+  }
+
+  pixel(ctx, 82, 83, 156, 3, '#5d4537')
+  pixel(ctx, 82, 86, 156, 2, '#b69a78')
+  for (let x = 88, i = 0; x < 238; x += 18) {
+    pixel(ctx, x, 88, 5, 5, flicker && x % 36 === 16 ? '#ff595e' : '#ffd166')
+  }
+
+  const gifts = [
+    [112, 152, '#b83b36', '#f2b5c4'],
+    [136, 158, '#3d5c52', '#72efdd'],
+    [184, 156, '#7c2d12', '#ffd166'],
+  ]
+  gifts.forEach(([x, y, box, ribbon]) => {
+    pixel(ctx, x - 10, y - 7, 20, 15, box)
+    pixel(ctx, x - 2, y - 7, 4, 15, ribbon)
+    pixel(ctx, x - 10, y - 10, 20, 4, ribbon)
+    pixel(ctx, x - 6, y - 13, 5, 4, ribbon)
+    pixel(ctx, x + 2, y - 13, 5, 4, ribbon)
+  })
+
+  if (treeLit) {
+    const flakes = [28, 52, 76, 104, 132, 158, 184, 210, 236, 268, 292]
+    flakes.forEach((x, index) => {
+      const y = 34 + ((index * 27 + (flicker ? 18 : 5)) % 92)
+      pixel(ctx, x, y, 2, 2, index % 2 === 0 ? '#fff8dc' : '#d8f4ff')
+    })
   }
 }
 
 function drawQuestTree(ctx, lit, flicker) {
   const x = 160
-  const y = 118
+  const y = 108
 
-  pixel(ctx, x - 36, y + 8, 72, 10, '#00000044')
-  pixel(ctx, x - 8, y - 2, 16, 20, '#6b472e')
+  pixel(ctx, x - 42, y + 11, 84, 8, '#00000055')
+  pixel(ctx, x - 14, y - 2, 28, 20, '#6b472e')
 
-  pixel(ctx, x - 44, y - 10, 88, 22, '#23593d')
-  pixel(ctx, x - 35, y - 28, 70, 22, '#2b6b49')
-  pixel(ctx, x - 24, y - 46, 48, 22, '#357d56')
-  pixel(ctx, x - 14, y - 62, 28, 18, '#429166')
+  pixel(ctx, x - 50, y - 10, 100, 22, '#23593d')
+  pixel(ctx, x - 40, y - 28, 80, 22, '#2b6b49')
+  pixel(ctx, x - 28, y - 46, 56, 22, '#357d56')
+  pixel(ctx, x - 16, y - 62, 32, 18, '#429166')
 
-  pixel(ctx, x - 38, y - 10, 20, 3, '#eef6f7')
-  pixel(ctx, x + 18, y - 10, 18, 3, '#eef6f7')
-  pixel(ctx, x - 22, y - 46, 14, 3, '#eef6f7')
+  pixel(ctx, x - 44, y - 10, 20, 3, '#eef6f7')
+  pixel(ctx, x + 24, y - 10, 18, 3, '#eef6f7')
+  pixel(ctx, x - 24, y - 46, 14, 3, '#eef6f7')
 
-  pixel(ctx, x - 5, y - 74, 10, 10, lit ? '#ffd166' : '#6b7280')
+  const mutedOrnaments = [
+    [x - 31, y - 3, '#6f1d1d'], [x - 9, y + 5, '#8a6500'], [x + 19, y - 2, '#3c789a'],
+    [x - 18, y - 20, '#7c4d1d'], [x + 10, y - 18, '#5f3145'], [x - 8, y - 38, '#315b72'],
+  ]
+  mutedOrnaments.forEach(([lx, ly, color]) => {
+    pixel(ctx, lx - 4, ly - 4, 8, 8, lit ? color : `${color}88`)
+    pixel(ctx, lx - 2, ly - 6, 4, 2, '#cbd5e1')
+  })
+
   if (lit) {
-    pixel(ctx, x - 9, y - 70, 18, 2, '#fff3b0')
-    pixel(ctx, x - 1, y - 78, 2, 18, '#fff3b0')
+    const starColor = '#fff3b0'
+    pixel(ctx, x - 2, y - 74, 5, 28, starColor)
+    pixel(ctx, x - 14, y - 62, 28, 5, starColor)
+    pixel(ctx, x - 10, y - 70, 20, 20, starColor)
+    pixel(ctx, x - 6, y - 66, 12, 12, '#ffd166')
   }
-
+  
   if (lit) {
+    pixel(ctx, x - 18, y - 82, 36, 36, '#f4c54222')
+    pixel(ctx, x - 11, y - 86, 22, 2, '#fff3b0')
+    pixel(ctx, x - 1, y - 96, 2, 40, '#fff3b0')
+
     const palette = flicker
       ? ['#ff595e', '#ffd166', '#f2b5c4', '#72efdd']
       : ['#ffd166', '#ff595e', '#72efdd', '#f2b5c4']
     const lights = [
-      [x - 28, y - 2], [x - 10, y + 6], [x + 12, y + 5], [x + 29, y - 3],
-      [x - 20, y - 20], [x + 2, y - 15], [x + 21, y - 21],
-      [x - 12, y - 38], [x + 11, y - 36], [x, y - 53],
+      [x - 32, y - 2], [x - 12, y + 6], [x + 12, y + 5], [x + 31, y - 3],
+      [x - 22, y - 20], [x + 2, y - 15], [x + 22, y - 21],
+      [x - 12, y - 38], [x + 12, y - 36], [x, y - 53],
     ]
     lights.forEach(([lx, ly], i) => {
-      pixel(ctx, lx - 2, ly - 2, 5, 5, palette[(i + (flicker ? 1 : 0)) % palette.length])
-      pixel(ctx, lx - 1, ly - 1, 2, 2, '#ffffff')
+      pixel(ctx, lx - 3, ly - 3, 7, 7, palette[(i + (flicker ? 1 : 0)) % palette.length])
+      pixel(ctx, lx - 1, ly - 1, 3, 3, '#ffffff')
     })
+  } else {
+    const lowLights = ['#5f6b63', '#70755e', '#6d5d55', '#4f6867']
+    const lights = [[x - 32,y - 2],[x + 12,y + 5],[x - 22,y - 20],[x + 22,y - 21],[x -12,y -38],[x,y - 53]]
+    lights.forEach(([lx, ly], i) => pixel(ctx, lx - 2, ly - 2, 4, 4, lowLights[i % lowLights.length]))
   }
 }
 
@@ -473,7 +564,7 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
     setFacing(getFacing(dx, dy))
     const nextTarget = {
       x: Math.max(8, Math.min(90, target.x)),
-      y: Math.max(22, Math.min(92, target.y)),
+      y: Math.max(22, Math.min(mapIndex === 3 ? 88 : 92, target.y)),
     }
     targetRef.current = nextTarget
     setTargetPos(nextTarget)
@@ -587,7 +678,7 @@ export default function ChristmasTreeQuestMiniGame({ onGameCompleted }) {
       setWalkingFrame(Math.floor((next.x + next.y) / 5) % 2)
 
       if (mapIndex === 3) {
-        setNearTree(Math.hypot(next.x - TREE_POS.x, next.y - TREE_POS.y) <= 13)
+        setNearTree(Math.hypot(next.x - TREE_POS.x, next.y - TREE_POS.y) <= 18)
       } else if (mapIndex === 0) {
         if (dialogueActiveRef.current) return
         const nextPx = (next.x / 100) * BOARD_WIDTH
@@ -1056,7 +1147,7 @@ function drawParkTree(ctx, x, baseY, scale, flicker) {
   pixel(ctx, x + 8 * scale, baseY - 48 * scale, 5 * scale, 4 * scale, '#79b77c')
   if (flicker) {
     pixel(ctx, x - 5 * scale, baseY - 70 * scale, 3 * scale, 3 * scale, '#ffd166')
-    pixel(ctx, x + 15 * scale, baseY - 52 * scale, 3 * scale, 3 * scale, '#f2b5c4')
+    pixel(ctx, x + 15 * scale, baseY - 52 * scale, 3 * scale, 3, '#f2b5c4')
   }
 }
 
@@ -1164,7 +1255,7 @@ function drawSunMiradorMap(ctx, flicker) {
     pixel(ctx, lx - 2, 72, 4, 34, '#4c4a43')
     pixel(ctx, lx - 7, 68, 14, 5, '#685f50')
     pixel(ctx, lx - 5, 73, 10, 9, flicker ? '#ffe082' : '#d9b86a')
-    pixel(ctx, lx - 2, 76, 4, 4, '#fff3b0')
+    pixel(ctx, lx - 3, 76, 4, 4, '#fff3b0')
   }
 
   const tx = 160
@@ -1175,7 +1266,7 @@ function drawSunMiradorMap(ctx, flicker) {
   pixel(ctx, tx - 14, ty - 40, 28, 16, '#357d56')
   pixel(ctx, tx - 8, ty - 50, 16, 12, '#429166')
 
-  pixel(ctx, tx - 20, ty - 4, 4, 4, '#72efdd')
+  pixel(ctx, tx - 20, ty - 4, 4,     4, '#72efdd')
   pixel(ctx, tx + 12, ty - 8, 4, 4, '#f2b5c4')
   pixel(ctx, tx - 4, ty - 20, 4, 4, '#ffd166')
   pixel(ctx, tx + 8, ty - 30, 4, 4, '#ff595e')
