@@ -225,7 +225,7 @@ export const CHRISTMAS_TREE_QUEST_CONFIG = {
     'Susan: “Mira nomás, Rafael ya quiere repartir instrucciones navideñas.”',
     'Rafael: “Parece que hasta la nieve sabe que somos equipo.”',
   ],
-  finalMessage: '¡Feliz Navidad, mi amorcito! Gracias por acompañarme en todo este calendario y encender juntos nuestro arbolito de navidad mi amor. Te amo mucho ♡',
+  finalMessage: '¡Feliz Navidad, mi amorcito! Gracias por acompañarme en todo este calendario preciosa y encender juntos nuestro arbolito de navidad mi amor, me haces muy feliz y mucho mas saber que estoy a tu lado en todo este mes tan bonito >w<♡. Te amo mucho ♡',
   maps: [
     {
       id: 'plaza-lights', name: 'Plaza · Luces', itemIcon: '💡', itemName: 'series de luces', required: 3,
