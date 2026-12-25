@@ -467,7 +467,7 @@ function drawQuestTree(ctx, lit, flicker) {
     pixel(ctx, x - 10, y - 70, 20, 20, starColor)
     pixel(ctx, x - 6, y - 66, 12, 12, '#ffd166')
   }
-  
+
   if (lit) {
     pixel(ctx, x - 18, y - 82, 36, 36, '#f4c54222')
     pixel(ctx, x - 11, y - 86, 22, 2, '#fff3b0')
@@ -1063,7 +1063,7 @@ function getPickupDialogue(mapIndex, pickupOrder, totalRequired) {
     }
     return [
       { speaker: 'Rafa', text: '¡Al fin tenemos todas las luces mi amooor <3!' },
-      { speaker: 'Susan', text: 'SIu bonito. Vamos por lo demás.' },
+      { speaker: 'Susan', text: 'Siu bonito. Vamos por lo demás.' },
     ]
   }
 
@@ -1071,7 +1071,7 @@ function getPickupDialogue(mapIndex, pickupOrder, totalRequired) {
     if (pickupOrder === 1) {
       return [
         { speaker: 'Susan', text: 'Encontramos la primera esfera.' },
-        { speaker: 'Rafa', text: 'Ya empezó a verse el árbol con más color.' },
+        { speaker: 'Rafa', text: 'Sigamos buscando las demás.' },
       ]
     }
     if (pickupOrder === totalRequired) {
@@ -1088,13 +1088,13 @@ function getPickupDialogue(mapIndex, pickupOrder, totalRequired) {
 
   if (pickupOrder === totalRequired) {
     return [
-      { speaker: 'Susan', text: '¡Encontramos la estrella!' },
-      { speaker: 'Rafa', text: 'Es la última pieza. Vamos a encender el árbol juntos.' },
+      { speaker: 'Susan', text: '¡Encontramos la estrella!♡' },
+      { speaker: 'Rafa', text: 'Es la última pieza. Vamos a encender el árbol mi amor vamos.' },
     ]
   }
 
   return [
-    { speaker: 'Rafa', text: 'Buen trabajo, mi amor.' },
+    { speaker: 'Rafa', text: 'Muy bien mi amorcito.' },
     { speaker: 'Susan', text: 'Sigamos buscando hasta terminar.' },
   ]
 }
